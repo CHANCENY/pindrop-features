@@ -9,7 +9,8 @@ use Simp\Pindrop\Modules\cron\src\Plugin\Cron\SchedulerManager;
 
 return [
     'cron:run' => "runScheduler",
-    'cron:dev-cron' => "deveCronRunner"
+    'cron:dev-cron' => "deveCronRunner",
+    'cron:clear-logs' => "clearCronLogs",
 ];
 
 /**
@@ -78,4 +79,19 @@ function deveCronRunner(CLIPrinter $printer, ...$values): void
 
         usleep(100000); // 100ms
     }
+}
+
+function clearCronLogs(CLIPrinter $printer, ...$values): void
+{
+    $confirmation = $printer->ask("Type YES to delete all cron logs:", "NO");
+    if ($confirmation !== 'YES') {
+        $printer->printLine("Aborted; cron logs were not changed.", YELLOW);
+        return;
+    }
+
+    $deleted = \getAppContainer()->get('database')
+        ->table('scheduler_logs')
+        ->delete();
+
+    $printer->printLine("Cleared {$deleted} cron log entries.", GREEN);
 }

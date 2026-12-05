@@ -246,6 +246,7 @@
     text-decoration: none;
     display: inline-block;
     white-space: nowrap;
+    font-family: var(--mono);
 }
 
 .filter-pill:hover { color: var(--text); border-color: var(--text); }
@@ -281,12 +282,16 @@
 /* Terminal area */
 .terminal-wrap {
     flex: 1;
-    overflow-y: auto;
+    overflow: auto;
     background: var(--t-bg);
     font-family: var(--mono);
     font-size: 12px;
     line-height: 1.75;
 }
+
+.log-line[hidden], .log-group[hidden] { display: none !important; }
+.terminal-wrap:not(.wrap-lines) .msg { white-space: pre; word-break: normal; }
+.terminal-wrap.wrap-lines .msg { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
 
 .log-group { border-bottom: 0.5px solid var(--t-border); }
 
@@ -363,7 +368,7 @@
 .level.debug { color: var(--gray); }
 .level.start { color: #b4b2a9; }
 
-.msg { color: #d3d1c7; flex: 1; word-break: break-all; }
+.msg { color: #d3d1c7; flex: 1; }
 .msg.ok    { color: var(--green); }
 .msg.error { color: var(--red); }
 .msg.warn  { color: var(--amber); }

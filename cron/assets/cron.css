@@ -343,6 +343,8 @@ tbody tr:hover td { background: var(--bg2); }
 
 .badge.running { background: var(--green-bg); color: var(--green-text); }
 .badge.running .badge-dot { background: var(--green-dot); }
+.badge.success { background: var(--green-bg); color: var(--green-text); }
+.badge.success .badge-dot { background: var(--green-dot); }
 
 .badge.paused  { background: var(--amber-bg); color: var(--amber-text); }
 .badge.paused  .badge-dot { background: var(--amber-dot); }
@@ -357,6 +359,7 @@ tbody tr:hover td { background: var(--bg2); }
 
 .toggle {
     width: 32px; height: 18px;
+    display: inline-block;
     background: var(--border2);
     border-radius: 9px;
     position: relative;

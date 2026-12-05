@@ -13,6 +13,7 @@
 
         <!-- Meta bar -->
         <div class="meta-bar">
+            <a href="{{ url('cron.dashboard') }}" class="btn" title="Back to schedules">← Schedules</a>
             <div class="meta-item">
                 <div class="meta-key">Job</div>
                 <div class="meta-val">{{ schedule.job_name|e }}</div>
@@ -44,19 +45,21 @@
         <!-- Filter bar -->
         <div class="filter-bar">
             <div class="filter-label">Level</div>
-            <a href="#" class="filter-pill active">all</a>
-            <a href="#" class="filter-pill">info</a>
-            <a href="#" class="filter-pill">warn</a>
-            <a href="#" class="filter-pill">error</a>
-            <a href="#" class="filter-pill">debug</a>
+            <button type="button" class="filter-pill active" data-level="all">all</button>
+            <button type="button" class="filter-pill" data-level="start">start</button>
+            <button type="button" class="filter-pill" data-level="info">info</button>
+            <button type="button" class="filter-pill" data-level="warn">warn</button>
+            <button type="button" class="filter-pill" data-level="error">error</button>
+            <button type="button" class="filter-pill" data-level="debug">debug</button>
+            <button type="button" class="filter-pill" data-level="ok">ok</button>
             <div class="filter-sep"></div>
-            <a href="#" class="filter-pill active">timestamps</a>
-            <a href="#" class="filter-pill">line numbers</a>
-            <a href="#" class="filter-pill">wrap</a>
+            <button type="button" class="filter-pill active" data-toggle="timestamps">timestamps</button>
+            <button type="button" class="filter-pill active" data-toggle="line-numbers">line numbers</button>
+            <button type="button" class="filter-pill" data-toggle="wrap">wrap</button>
             <div class="filter-spacer"></div>
             <div class="search-wrap">
                 <svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="opacity:.4;flex-shrink:0"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M9.5 9.5L12 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-                <input type="text" placeholder="search logs…" />
+                <input id="log-search" type="search" placeholder="Search logs" aria-label="Search logs" />
             </div>
         </div>
 
@@ -94,7 +97,7 @@
                             <div class="log-group-header">
                                 <span class="gh-icon {% if log.message_type == 'error' %}err-dot{% else %}ok-dot{% endif %}">.</span>
                                 <span class="gh-label">{{ log_group|title }}</span>
-                                <span class="gh-dur">{% if group_start_time %}{{ log.created_at|date_diff(group_start_time) }}s{% else %}&mdash;{% endif %}</span>
+                                <span class="gh-dur">{{ group_start_time|date('H:i:s') }}</span>
                             </div>
                             <div class="log-lines">
                     {% endif %}
@@ -108,15 +111,15 @@
                         {% set message_class = 'info' %}
                     {% elseif message_class == 'error' %}
                         {% set message_class = 'error' %}
-                    {% else %}
+                    {% elseif message_class not in ['start', 'info', 'error', 'warn', 'ok'] %}
                         {% set message_class = 'debug' %}
                     {% endif %}
 
-                    <div class="log-line {% if log.message_type == 'error' %}highlight{% endif %}">
+                    <div class="log-line {% if log.message_type == 'error' %}highlight{% endif %}" data-message-type="{{ log.message_type|e }}">
                         <span class="ln">{{ line_number }}</span>
                         <span class="ts">{{ timestamp }}</span>
                         <span class="level {{ message_class }}">{{ log.message_type|e }}</span>
-                        <span class="msg {{ message_class }}">{{ log.message|raw }}</span>
+                        <span class="msg {{ message_class }}">{{ log.message|e }}</span>
                     </div>
                     
                     {% set line_number = line_number + 1 %}
@@ -150,18 +153,9 @@
         <!-- Stats footer -->
         <div class="stats-footer">
             {% if logs is not empty %}
-                {{ logs|length }} lines
-                &nbsp;&middot;&nbsp;
-                {% set start_count = logs|filter(log => log.message_type == 'start')|length %}
-                {% if start_count > 0 %}<span class="ok">{{ start_count }} start</span>&nbsp;&middot;&nbsp;{% endif %}
-                {% set info_count = logs|filter(log => log.message_type == 'info')|length %}
-                {% if info_count > 0 %}<span class="inf">{{ info_count }} info</span>&nbsp;&middot;&nbsp;{% endif %}
-                {% set error_count = logs|filter(log => log.message_type == 'error')|length %}
-                {% if error_count > 0 %}<span class="err">{{ error_count }} error</span>&nbsp;&middot;&nbsp;{% endif %}
-                {% set other_count = logs|length - start_count - info_count - error_count %}
-                {% if other_count > 0 %}{{ other_count }} other&nbsp;&middot;&nbsp;{% endif %}
+                <span id="visible-log-summary">{{ logs|length }} lines</span>
             {% else %}
-                0 lines
+                <span id="visible-log-summary">0 lines</span>
             {% endif %}
             <div class="stats-footer-spacer"></div>
             {% if schedule %}run #{{ schedule.id }} &middot; {{ schedule.job_name|e }} &middot; {{ schedule.last_run|e }}{% endif %}
@@ -173,157 +167,72 @@
 
 {% block scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Get all filter pills for message types
-    const levelFilters = document.querySelectorAll('.filter-bar a[href="#"]:not([href*="timestamps"]):not([href*="line"]):not([href*="wrap"])');
-    const searchInput = document.querySelector('.search-wrap input');
-    const logLines = document.querySelectorAll('.log-line');
-    
-    // Current active filters
-    let activeLevelFilter = 'all';
-    let showTimestamps = true;
-    let showLineNumbers = true;
-    let wrapLines = false;
-    
-    // Level filter functionality
-    levelFilters.forEach(filter => {
-        filter.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            // Remove active class from all level filters
-            levelFilters.forEach(f => f.classList.remove('active'));
-            
-            // Add active class to clicked filter
-            this.classList.add('active');
-            
-            // Update active filter
-            activeLevelFilter = this.textContent.trim();
-            
-            // Apply filters
-            applyFilters();
-        });
-    });
-    
-    // Search functionality
-    if (searchInput) {
-        searchInput.addEventListener('input', function() {
-            applyFilters();
-        });
-    }
-    
-    // Toggle filters functionality
-    const toggleFilters = document.querySelectorAll('.filter-pill[href*="timestamps"], .filter-pill[href*="line"], .filter-pill[href*="wrap"]');
-    toggleFilters.forEach(filter => {
-        filter.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            const filterType = this.textContent.trim().toLowerCase();
-            
-            if (filterType === 'timestamps') {
-                showTimestamps = !showTimestamps;
-                this.classList.toggle('active');
-            } else if (filterType === 'line numbers') {
-                showLineNumbers = !showLineNumbers;
-                this.classList.toggle('active');
-            } else if (filterType === 'wrap') {
-                wrapLines = !wrapLines;
-                this.classList.toggle('active');
-                document.querySelector('.terminal-wrap').style.whiteSpace = wrapLines ? 'pre-wrap' : 'pre';
-            }
-            
-            applyFilters();
-        });
-    });
-    
+document.addEventListener('DOMContentLoaded', () => {
+    const levelFilters = document.querySelectorAll('[data-level]');
+    const toggles = document.querySelectorAll('[data-toggle]');
+    const searchInput = document.querySelector('#log-search');
+    const logLines = Array.from(document.querySelectorAll('.log-line[data-message-type]'));
+    const summary = document.querySelector('#visible-log-summary');
+    let activeLevel = 'all';
+    const options = { timestamps: true, 'line-numbers': true, wrap: false };
+
     function applyFilters() {
-        const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
-        
-        logLines.forEach(line => {
-            let showLine = true;
-            
-            // Apply level filter
-            if (activeLevelFilter !== 'all') {
-                const levelElement = line.querySelector('.level');
-                if (levelElement) {
-                    const level = levelElement.textContent.trim().toLowerCase();
-                    if (level !== activeLevelFilter) {
-                        showLine = false;
-                    }
-                }
-            }
-            
-            // Apply search filter
-            if (searchTerm && showLine) {
-                const messageElement = line.querySelector('.msg');
-                if (messageElement) {
-                    const message = messageElement.textContent.toLowerCase();
-                    if (!message.includes(searchTerm)) {
-                        showLine = false;
-                    }
-                }
-            }
-            
-            // Show/hide the line
-            line.style.display = showLine ? '' : 'none';
-            
-            // Show/hide timestamps and line numbers
-            if (showLine) {
-                const lnElement = line.querySelector('.ln');
-                const tsElement = line.querySelector('.ts');
-                
-                if (lnElement) {
-                    lnElement.style.display = showLineNumbers ? '' : 'none';
-                }
-                if (tsElement) {
-                    tsElement.style.display = showTimestamps ? '' : 'none';
-                }
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        let visibleCount = 0;
+        const counts = { start: 0, info: 0, error: 0, other: 0 };
+
+        logLines.forEach((line) => {
+            const matchesLevel = activeLevel === 'all' || line.dataset.messageType === activeLevel;
+            const matchesSearch = line.textContent.toLocaleLowerCase().includes(query);
+            const visible = matchesLevel && matchesSearch;
+            line.hidden = !visible;
+            if (visible) {
+                visibleCount += 1;
+                const type = line.dataset.messageType;
+                if (Object.prototype.hasOwnProperty.call(counts, type)) counts[type] += 1;
+                else counts.other += 1;
             }
         });
-        
-        // Update stats
-        updateStats();
-    }
-    
-    function updateStats() {
-        const visibleLines = document.querySelectorAll('.log-line:not([style*="display: none"])');
-        const statsFooter = document.querySelector('.stats-footer');
-        
-        if (statsFooter && visibleLines.length > 0) {
-            // Count message types in visible lines
-            let startCount = 0, infoCount = 0, errorCount = 0, otherCount = 0;
-            
-            visibleLines.forEach(line => {
-                const levelElement = line.querySelector('.level');
-                if (levelElement) {
-                    const level = levelElement.textContent.trim().toLowerCase();
-                    if (level === 'start') startCount++;
-                    else if (level === 'info') infoCount++;
-                    else if (level === 'error') errorCount++;
-                    else otherCount++;
-                }
+
+        document.querySelectorAll('.log-group').forEach((group) => {
+            const hasVisibleLines = Array.from(group.querySelectorAll('.log-line')).some((line) => !line.hidden);
+            group.hidden = !hasVisibleLines;
+        });
+
+        if (summary) {
+            const parts = [`${visibleCount} lines`];
+            Object.entries(counts).forEach(([type, count]) => {
+                if (count > 0) parts.push(`${count} ${type}`);
             });
-            
-            // Update stats display
-            let statsHTML = `${visibleLines.length} lines &nbsp;&middot;&nbsp;`;
-            if (startCount > 0) statsHTML += `<span class="ok">${startCount} start</span>&nbsp;&middot;&nbsp;`;
-            if (infoCount > 0) statsHTML += `<span class="inf">${infoCount} info</span>&nbsp;&middot;&nbsp;`;
-            if (errorCount > 0) statsHTML += `<span class="err">${errorCount} error</span>&nbsp;&middot;&nbsp;`;
-            if (otherCount > 0) statsHTML += `${otherCount} other&nbsp;&middot;&nbsp;`;
-            
-            // Add schedule info
-            const scheduleInfo = statsFooter.querySelector('.stats-footer-spacer').nextSibling;
-            if (scheduleInfo) {
-                statsHTML += scheduleInfo.textContent;
-            }
-            
-            // Update only the line count part
-            const lineCountPart = statsFooter.innerHTML.split('<div class="stats-footer-spacer">')[0];
-            const schedulePart = statsFooter.innerHTML.split('<div class="stats-footer-spacer">')[1];
-            statsFooter.innerHTML = statsHTML + '<div class="stats-footer-spacer"></div>' + schedulePart;
+            summary.textContent = parts.join(' · ');
         }
     }
-    
-    // Initialize filters
+
+    levelFilters.forEach((filter) => {
+        filter.addEventListener('click', () => {
+            activeLevel = filter.dataset.level;
+            levelFilters.forEach((item) => item.classList.toggle('active', item === filter));
+            applyFilters();
+        });
+    });
+
+    toggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const option = toggle.dataset.toggle;
+            options[option] = !options[option];
+            toggle.classList.toggle('active', options[option]);
+
+            if (option === 'timestamps' || option === 'line-numbers') {
+                document.querySelectorAll(option === 'timestamps' ? '.log-line .ts' : '.log-line .ln')
+                    .forEach((element) => { element.hidden = !options[option]; });
+            }
+            if (option === 'wrap') {
+                document.querySelector('.terminal-wrap').classList.toggle('wrap-lines', options.wrap);
+            }
+        });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
     applyFilters();
 });
 </script>
