@@ -89,6 +89,7 @@ class UploadFileController extends ControllerBase
                                 $permanent_filename = $filename;
                                 break;
                             }
+                            $index++;
                         }
                         
                         $result = $this->file_system_service->getFileSystem()->move($tempFilePath, $permanent_filename);
