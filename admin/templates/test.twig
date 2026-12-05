@@ -4,77 +4,86 @@
 {% block content %}
 
 <form>
-    <a href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:900}" 
+  <a href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:900}"
     data-link-system-path="/admin/content">Contents</a>
-    <br/>
-    <a href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:1000}" 
+  <br />
+  <a href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:1000}"
     data-link-system-path="/admin">Dashboard</a>
-    <br/>
+  <br />
 
-    <a href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:1000}" 
+  <a href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:1000}"
     data-link-system-path="/admin/users/create">Add User</a>
-    <br/>
+  <br />
 
-    <button href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:1000}" 
+  <button href="" class="use-ajax" data-dialog-type="modal" data-dialog-options="{&quot;width&quot;:1000}"
     data-link-system-path="/admin/plugins">Plugis</button>
-    <br/>
+  <br />
 
-    <label for="date">Date</label>
-    <input type="date" id="date" name="date">
+  <div class="file">
+    <label for="file3">Media</label>
+    <input type="file" id="file3" name="file3" data-type="media" placeholder="Enter text">
 
-    <label for="title">Text</label>
-    <input type="text" id="title" name="title" placeholder="Enter text">
+  </div>
 
-    <div class="file">
-     <label for="file">File</label>
+  <label for="date">Date</label>
+  <input type="date" id="date" name="date">
+
+  <label for="title">Text</label>
+  <input type="text" id="title" name="title" placeholder="Enter text">
+
+  <div class="file">
+    <label for="file">File</label>
     <input type="file" id="file" name="file" placeholder="Enter text">
     <noscript>
-    {
+      {
       "allowedTypes": ["image/png", "image/jpeg", "image/jpg"],
       "maxSize": 10000000,
       "multiple":true
-    }
+      }
     </noscript>
-    </div>
-    
+  </div>
 
-    <div class="file2">
-     <label for="file2">File 2</label>
+
+  <div class="file2">
+    <label for="file2">File 2</label>
     <input type="file" id="file2" name="file2" placeholder="Enter text">
     <noscript>
-    {
-      "allowedTypes": ["text/plain", "application/pdf", "text/csv", "video/x-matroska","application/mp4","video/matroska","application/x-matroska"],
+      {
+      "allowedTypes": ["text/plain", "application/pdf", "text/csv",
+      "video/x-matroska","application/mp4","video/matroska","application/x-matroska"],
       "maxSize": 130000000,
       "multiple":false
-    }
+      }
     </noscript>
-    </div>
+  </div>
 
-    <label for="message">Message</label>
-    <textarea class="editor" id="message" name="message" placeholder="Enter message"></textarea>
+  <label for="message">Message</label>
+  <textarea class="editor" id="message" name="message" placeholder="Enter message"></textarea>
 
-     <label for="tag">Tags</label>
-    <input type="text" id="tag" name="tag" value="Chance,John,Hanna" placeholder="Enter text">
+  <label for="tag">Tags</label>
+  <input type="text" id="tag" name="tag" value="Chance,John,Hanna" placeholder="Enter text">
 
-    <div target-api='address' class="ok1">
-     <label for="country">Country</label>
+  <div target-api='address' class="ok1">
+    <label for="country">Country</label>
     <select type="text" id="country" name="_countryCode"></select>
 
-    </div>
+  </div>
 
-     <div target-api='address' class="ok2">
-     <label for="country2">Country 2</label>
+  <div target-api='address' class="ok2">
+    <label for="country2">Country 2</label>
     <select type="text" id="country2" name="_countryCode2"></select>
 
-    </div>
+  </div>
+
+  
 
 
-    <button type="submit">Submit</button>
+  <button type="submit">Submit</button>
 </form>
 
 
 <noscript autocomplete='true' style="display:none;">
-{
+  {
   "fieldId": "title",
   "source": "autocomplete.movie.search",
   "placeholder": "Search movies..",
@@ -83,32 +92,32 @@
   "displayField": "label",
   "valueField": "value",
   "searchFields": [
-    "title",
-    "id"
+  "title",
+  "id"
   ],
   "noResultsText": "No movies found",
   "loadingText": "Searching...",
   "name": "title",
   "onSelect": null
-}
+  }
 </noscript>
 
 <noscript tags="true">
- {
+  {
   "options":{
-    "whitelist": [
-    "John",
-    "Chance",
-    "Marry",
-    "Hanna"
+  "whitelist": [
+  "John",
+  "Chance",
+  "Marry",
+  "Hanna"
   ],
   "enforceWhitelist": true,
   "dropdown": {
-    "enabled": 0
+  "enabled": 0
   }
   },
   "id": "tag"
-}
+  }
 </noscript>
 
 

@@ -23,7 +23,6 @@ use Simp\Pindrop\Entity\File\File;
 use Simp\Pindrop\Entity\User\CurrentUser;
 use Simp\Pindrop\Entity\User\User;
 use Simp\Pindrop\Entity\User\UserVerification;
-use Simp\Pindrop\Events\EventEmitter;
 use Simp\Pindrop\Events\SystemEvents\Events;
 use Simp\Pindrop\FactorAuthentication\TwoFactorInterface;
 use Simp\Pindrop\FactorAuthentication\TwoFactorManager;
@@ -1244,7 +1243,7 @@ Generated: " . date('Y-m-d H:i:s') . "
                 $method = $loginRouteArray['options']['controller_method'] ?? null;
 
                 if (!empty($method) && !empty($controller)) {
-                    return buildControllerResponse($controller, $method, $request, $route_name, $options);
+                    return \buildControllerResponse($controller, $method, $request, $route_name, $options);
                 }
             }
         }

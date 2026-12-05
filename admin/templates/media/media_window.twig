@@ -1,0 +1,122 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Media library{% endblock %}
+
+{% block content %}
+    <section class="media-library" aria-labelledby="media-library-title">
+        <div class="media-library-header">
+            <h2 id="media-library-title">Media library</h2>
+        </div>
+
+        <form class="media-library-toolbar" method="get">
+            <div class="media-search">
+                <label for="media-search">Search files</label>
+                <input
+                    id="media-search"
+                    type="search"
+                    name="search"
+                    value="{{ filters.search }}"
+                    placeholder="Search by filename"
+                >
+                <button class="media-library-button" type="submit">Search</button>
+            </div>
+            <label>
+                Files per page
+                <select class="media-limit" name="limit" onchange="this.form.submit()">
+                    {% for option in [12, 24, 48, 96] %}
+                        <option value="{{ option }}" {% if filters.limit == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </form>
+
+        <div class="media-grid">
+            {% for file in files %}
+                {% set mime = file.filemime|default('') %}
+                {% set image_mimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp'] %}
+                {% set extension = file.filename|split('.')|last|upper %}
+                {% set public_url = file.getPublicUrl() %}
+                <article class="media-card">
+                    {% if mime in image_mimes %}
+                        <a class="media-card-preview" href="{{ public_url }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ file.filename }}">
+                            <img src="{{ public_url }}" alt="{{ file.alt|default(file.filename) }}" loading="lazy" decoding="async">
+                        </a>
+                    {% else %}
+                        <div class="media-card-preview" aria-label="{{ extension|default('FILE') }} file preview">
+                            <div class="media-file-type">
+                                <span class="media-file-type-icon">{{ extension|default('FILE') }}</span>
+                                <span>
+                                    {% if extension in ['PPT', 'PPTX', 'ODP', 'KEY'] %}
+                                        Presentation
+                                    {% elseif mime == 'application/pdf' or extension == 'PDF' %}
+                                        PDF document
+                                    {% else %}
+                                        File
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="media-card-details">
+                        <h3 class="media-card-name" title="{{ file.filename }}">{{ file.filename }}</h3>
+                        <div class="media-card-meta">
+                            <span>{{ file.filemime|default('Unknown type') }}</span>
+                            <span>{{ file.getFormattedSize() }}</span>
+                        </div>
+                        <a class="media-card-open" href="{{ public_url }}" target="_blank" rel="noopener noreferrer" download>Open file</a>
+                    </div>
+                </article>
+            {% else %}
+                <p class="media-empty">
+                    {% if filters.search %}
+                        No files match “{{ filters.search }}”.
+                    {% else %}
+                        No files have been uploaded yet.
+                    {% endif %}
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if pagination.total_items > 0 %}
+            <nav class="media-library-pagination" aria-label="Media library pages">
+                <span>
+                    Showing {{ pagination.showing_start }}–{{ pagination.showing_end }} of {{ pagination.total_items }} files
+                </span>
+                <div class="media-pagination-controls">
+                    {% if pagination.has_previous %}
+                        <a href="?page={{ pagination.previous_page }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">Previous</a>
+                    {% else %}
+                        <button type="button" disabled>Previous</button>
+                    {% endif %}
+
+                    {% set start_page = max(1, pagination.current_page - 2) %}
+                    {% set end_page = min(pagination.total_pages, pagination.current_page + 2) %}
+
+                    {% if start_page > 1 %}
+                        <a href="?page=1&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">1</a>
+                        {% if start_page > 2 %}<span aria-hidden="true">…</span>{% endif %}
+                    {% endif %}
+
+                    {% for page_number in range(start_page, end_page) %}
+                        {% if page_number == pagination.current_page %}
+                            <span class="media-library-button is-current" aria-current="page">{{ page_number }}</span>
+                        {% else %}
+                            <a href="?page={{ page_number }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">{{ page_number }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if end_page < pagination.total_pages %}
+                        {% if end_page < pagination.total_pages - 1 %}<span aria-hidden="true">…</span>{% endif %}
+                        <a href="?page={{ pagination.total_pages }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">{{ pagination.total_pages }}</a>
+                    {% endif %}
+
+                    {% if pagination.has_next %}
+                        <a href="?page={{ pagination.next_page }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">Next</a>
+                    {% else %}
+                        <button type="button" disabled>Next</button>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}
