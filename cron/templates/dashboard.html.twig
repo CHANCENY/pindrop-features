@@ -11,6 +11,10 @@
 
 {% block content %}
 
+    {% set running_count = schedules|filter(schedule => schedule.status == 'running')|length %}
+    {% set paused_count = schedules|filter(schedule => schedule.status == 'paused')|length %}
+    {% set failed_count = schedules|filter(schedule => schedule.status == 'failed')|length %}
+
     <div class="shell">
 
         <!-- Topbar -->
@@ -22,8 +26,7 @@
                 cronctl
             </div>
             <div class="topbar-spacer"></div>
-            <div class="topbar-badge active">● 8 active</div>
-            <div class="topbar-badge">production</div>
+            <div class="topbar-badge active">{{ running_count }} active</div>
         </div>
 
         <!-- Main -->
@@ -34,13 +37,13 @@
                 <div class="main-header-spacer"></div>
                 <div class="search-wrap">
                     <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M9.5 9.5L12 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-                    <input type="text" placeholder="search jobs…" />
+                    <input id="schedule-search" type="search" placeholder="Search schedules" aria-label="Search schedules" />
                 </div>
-                <a href="{{ url('cron.create') }}" id="create" class="btn primary">
+                <a href="{{ url('cron.create') }}" class="btn primary">
                     <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor"><path d="M7 2a1 1 0 011 1v3h3a1 1 0 010 2H8v3a1 1 0 01-2 0V8H3a1 1 0 010-2h3V3a1 1 0 011-1z"/></svg>
                     New job
                 </a>
-                <a href="{{ url('cron.create.schedule') }}" id="create" class="btn primary">
+                <a href="{{ url('cron.create.schedule') }}" class="btn primary">
                     <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor"><path d="M7 2a1 1 0 011 1v3h3a1 1 0 010 2H8v3a1 1 0 01-2 0V8H3a1 1 0 010-2h3V3a1 1 0 011-1z"/></svg>
                     New schedule
                 </a>
@@ -49,24 +52,24 @@
             <!-- Stats -->
             <div class="stats-row">
                 <div class="stat-card">
-                    <div class="stat-label">Total jobs</div>
+                    <div class="stat-label">Total schedules</div>
                     <div class="stat-value">{{ schedules|length }}</div>
-                    <div class="stat-sub"><span class="up">+2</span> this week</div>
+                    <div class="stat-sub">Configured schedules</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Success rate</div>
-                    <div class="stat-value">98.2%</div>
-                    <div class="stat-sub"><span class="up">+0.4%</span> vs last week</div>
+                    <div class="stat-label">Running</div>
+                    <div class="stat-value">{{ running_count }}</div>
+                    <div class="stat-sub">Active schedules</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Avg duration</div>
-                    <div class="stat-value">4.3s</div>
-                    <div class="stat-sub">last 24h</div>
+                    <div class="stat-label">Paused</div>
+                    <div class="stat-value">{{ paused_count }}</div>
+                    <div class="stat-sub">Not currently running</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Next run in</div>
-                    <div class="stat-value" style="font-size:18px;">00:04:12</div>
-                    <div class="stat-sub">db_backup</div>
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-value">{{ failed_count }}</div>
+                    <div class="stat-sub">Schedules needing attention</div>
                 </div>
             </div>
 
@@ -74,7 +77,7 @@
             <div class="table-wrap">
                 <table>
                     <thead>
-                    <tr>
+                    <tr data-schedule-row>
                         <th style="width:40px;"></th>
                         <th>Job name</th>
                         <th>Expression</th>
@@ -90,7 +93,7 @@
                     {% for schedule in schedules %}
 
                     <tr>
-                        <td><div class="toggle {{ schedule.status == 'running' ? 'on' : null }}" data-id="{{ schedule.id }}"></div></td>
+                        <td><a href="{{ url('cron.schedule.edit', {id: schedule.id }) }}" class="toggle {{ schedule.status == 'running' ? 'on' : null }}" title="Change schedule status" aria-label="Change {{ schedule.job_name|e }} status"></a></td>
                         <td><span class="job-name">{{ schedule.job_name }}</span></td>
                         <td><span class="cron-expr">{{ schedule.expression }}</span></td>
                         {% if schedule.status == 'running' %}
@@ -100,22 +103,27 @@
                         {% elseif schedule.status == 'failed' %}
                             <td><span class="badge failed"><span class="badge-dot"></span>failed</span></td>
                         {% elseif schedule.status == 'success' %}
-                            <td><span class="badge running"><span class="badge-dot"></span>success</span></td>
+                            <td><span class="badge success"><span class="badge-dot"></span>success</span></td>
+                        {% else %}
+                            <td><span class="badge info"><span class="badge-dot"></span>{{ schedule.status|e }}</span></td>
                         {% endif %}
-                        <td><span class="mono-sm">{{ schedule.last_run|time_ago(cron_job(schedule.job)['timezone']) }}</span></td>
-                        <td><span class="mono-sm next">{{ schedule.next_run }}</span></td>
-                        <td><span class="mono-sm">{{ schedule.duration_seconds }}s</span></td>
+                        <td><span class="mono-sm">{% if schedule.last_run %}{{ schedule.last_run|time_ago(cron_job(schedule.job)['timezone']) }}{% else %}Never{% endif %}</span></td>
+                        <td><span class="mono-sm next">{% if schedule.next_run %}{{ schedule.next_run|e }}{% else %}Not scheduled{% endif %}</span></td>
+                        <td><span class="mono-sm">{% if schedule.duration_seconds is not null %}{{ schedule.duration_seconds|e }}s{% else %}—{% endif %}</span></td>
                         <td>
                             <div class="actions">
-                                <button onclick="window.location.href='{{ url('cron.schedule.run',{id: schedule.id }) }}'" class="btn sm icon" title="Run now">▶</button>
-                                <button onclick="window.location.href='{{ url('cron.schedule.edit', {id: schedule.id }) }}'" class="btn sm icon" title="Edit">✎</button>
-                                <button onclick="window.location.href='{{ url('cron.schedule.logs', {id: schedule.id }) }}'" class="btn sm icon" title="Logs">≡</button>
-                                <button onclick="window.location.href='{{ url('cron.schedule.delete', {id: schedule.id }) }}'" class="btn sm icon" title="Delete" style="color:var(--red-dot)">✕</button>
+                                <a href="{{ url('cron.schedule.run', {id: schedule.id }) }}" class="btn sm icon" title="Run now" aria-label="Run {{ schedule.job_name|e }} now">▶</a>
+                                <a href="{{ url('cron.schedule.edit', {id: schedule.id }) }}" class="btn sm icon" title="Edit schedule" aria-label="Edit {{ schedule.job_name|e }}">✎</a>
+                                <a href="{{ url('cron.schedule.logs', {id: schedule.id }) }}" class="btn sm icon" title="View logs" aria-label="View {{ schedule.job_name|e }} logs">≡</a>
+                                <a href="{{ url('cron.schedule.delete', {id: schedule.id }) }}" class="btn sm icon" title="Delete schedule" aria-label="Delete {{ schedule.job_name|e }}" style="color:var(--red-dot)">✕</a>
                             </div>
                         </td>
                     </tr>
 
+                    {% else %}
+                    <tr><td colspan="8">No schedules configured yet.</td></tr>
                     {% endfor %}
+                    <tr class="schedule-no-results" hidden><td colspan="8">No schedules match your search.</td></tr>
                     </tbody>
                 </table>
             </div>
