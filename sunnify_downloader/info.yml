@@ -1,0 +1,8 @@
+name: "Sunnify Downloader"
+description: "Queue-based Spotify downloader built on the Sunnify v2.4.3 standalone CLI. Admins queue Spotify track/album/playlist links; a cron subscriber runs the Sunnify binary (ffmpeg and yt-dlp are bundled inside it) into a staging folder, tracks real results from its NDJSON output, and hands finished album folders to the music_cron inbox (sites/default/files/music/albums/untrace) by default. Binaries are fetched and SHA256-verified by the sunnify:install CLI command instead of being bundled."
+version: "1.0.0"
+author: "Pindrop Team"
+website: "https://pindrop.dev"
+license: "MIT"
+dependencies:
+  - cron

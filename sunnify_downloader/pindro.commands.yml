@@ -1,0 +1,4 @@
+sunnify.default:
+  name: "Sunnify CLI commands"
+  script: "modules/sunnify_downloader/cli/sunnify.php"
+  status: true

@@ -1,0 +1,12 @@
+sunnify.links:
+  class: Simp\Pindrop\Modules\sunnify_downloader\src\services\SunnifyLinks
+  arguments:
+    - "@database"
+  tags:
+    - "sunnify_downloader"
+
+sunnify.runner:
+  class: Simp\Pindrop\Modules\sunnify_downloader\src\services\SunnifyRunner
+  arguments: []
+  tags:
+    - "sunnify_downloader"

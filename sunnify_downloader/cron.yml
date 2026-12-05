@@ -1,0 +1,3 @@
+sunnify_downloader_cron:
+  class: Simp\Pindrop\Modules\sunnify_downloader\src\Plugin\CronDefinition\SunnifyCronDefinition
+  status: true

@@ -1,0 +1,4 @@
+super_admin:
+  sunnify_downloader_links:
+    title: 'Manage Sunnify download queue'
+    description: 'Add, edit, requeue and delete Spotify links queued for download.'

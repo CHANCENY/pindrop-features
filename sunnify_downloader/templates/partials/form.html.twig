@@ -1,0 +1,43 @@
+<div class="form-group">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" value="{{ link.name|default('') }}"
+           maxlength="500" required placeholder="e.g. Starrgirl (album)">
+    <small>
+        A label for this job. For a <strong>single-track</strong> link it is also the folder the
+        file is delivered into (albums and playlists use the folder name Sunnify gives them).
+    </small>
+</div>
+
+<div class="form-group">
+    <label for="link">Spotify URL</label>
+    <input type="url" id="link" name="link" value="{{ link.link|default('') }}"
+           maxlength="500" required placeholder="https://open.spotify.com/album/...">
+    <small>A track, album or playlist link on open.spotify.com (artist pages are not supported).</small>
+</div>
+
+<div class="form-group">
+    <label for="local_path">Local path</label>
+    <input type="text" id="local_path" name="local_path" value="{{ link.local_path|default('') }}"
+           maxlength="500" required>
+    <small>
+        Must be inside <code>sites/default/files</code>. The default is the <code>music_cron</code>
+        inbox. Playlists mix artists, and <code>music_cron</code> expects one artist per folder, so
+        prefer album or track links for that inbox.
+    </small>
+</div>
+
+{% if link.id is defined %}
+<div class="form-group">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+        {% for s in ['pending', 'downloading', 'completed', 'failed'] %}
+            <option value="{{ s }}" {% if link.status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% endif %}
+
+<div class="form-actions">
+    <a href="{{ url('SunnifyController.links') }}" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">{{ submit_label|default('Save') }}</button>
+</div>

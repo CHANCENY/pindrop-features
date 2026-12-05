@@ -1,0 +1,58 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Queue Spotify Link{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/modules/sunnify_downloader/assets/css/style.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>Queue Spotify Link</h1>
+        </div>
+        <a href="{{ url('SunnifyController.links') }}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <form method="post" class="link-form">
+        {% include '@sunnify_downloader/partials/form.html.twig' with {'submit_label': 'Queue'} %}
+    </form>
+
+    <section class="link-import">
+        <h2>Import links from a file</h2>
+        <form method="post" enctype="multipart/form-data" class="link-form">
+            <div class="form-group file">
+                <label for="import_file">CSV or Excel file</label>
+                <input type="file" id="import_file" name="import_file" accept=".csv,.xls,.xlsx">
+                <noscript>
+                {
+                    "allowedTypes": [
+                        "text/csv",
+                        "text/plain",
+                        "application/vnd.ms-excel",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "application/zip"
+                    ],
+                    "maxSize": 10485760,
+                    "multiple": false
+                }
+                </noscript>
+                <small>
+                    Use one Spotify URL per row, or include columns named Link, Name and Local Path.
+                    Name and Local Path are optional; Local Path defaults to the music inbox.
+                </small>
+                <div class="import-examples" aria-label="Download import example files">
+                    <a href="/modules/sunnify_downloader/examples/import_links.csv" download>CSV example</a>
+                    <a href="/modules/sunnify_downloader/examples/import_links.xlsx" download>XLSX example</a>
+                    <a href="/modules/sunnify_downloader/examples/import_links.xls" download>XLS example</a>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a href="{{ url('SunnifyController.links') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Import links</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

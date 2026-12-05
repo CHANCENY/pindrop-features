@@ -1,0 +1,22 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Edit Spotify Link{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/modules/sunnify_downloader/assets/css/style.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>Edit Spotify Link</h1>
+        </div>
+        <a href="{{ url('SunnifyController.links') }}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <form method="post" class="link-form">
+        {% include '@sunnify_downloader/partials/form.html.twig' with {'submit_label': 'Save'} %}
+    </form>
+</div>
+{% endblock %}

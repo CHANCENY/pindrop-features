@@ -1,0 +1,79 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Spotify Links{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/modules/sunnify_downloader/assets/css/style.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1>Spotify Links</h1>
+            <p>Downloaded by the Sunnify CLI on each cron run (one link per run).</p>
+        </div>
+        <a href="{{ url('SunnifyController.addLink') }}" class="btn btn-primary">Add Link</a>
+    </div>
+
+    {% if not binary_installed %}
+        <div class="binary-banner">
+            The Sunnify binary is not installed yet. Run <code>sunnify:install</code> from the CLI
+            before the cron job can download anything.
+        </div>
+    {% endif %}
+
+    {% if links is empty %}
+        <div class="empty-state">
+            <h3>No links queued</h3>
+            <p>Add a Spotify link to start a download.</p>
+            <a href="{{ url('SunnifyController.addLink') }}" class="btn btn-primary">Add Link</a>
+        </div>
+    {% else %}
+        <div class="table-wrapper">
+            <table class="links-table">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Link</th><th>Local path</th>
+                        <th>Status</th><th>Files</th><th>Tries</th><th>Last error</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for link in links %}
+                    <tr>
+                        <td>{{ link.id }}</td>
+                        <td><strong>{{ link.name }}</strong></td>
+                        <td>
+                            <a href="{{ link.link }}" target="_blank" rel="noopener noreferrer" class="external-link">{{ link.link }}</a>
+                        </td>
+                        <td><code>{{ link.local_path }}</code></td>
+                        <td><span class="status status-{{ link.status }}">{{ link.status|capitalize }}</span></td>
+                        <td>{{ link.files_count }}</td>
+                        <td>{{ link.attempts }}</td>
+                        <td><div class="error-text">{{ link.last_error|default('') }}</div></td>
+                        <td>
+                            <div class="actions">
+                                <a href="{{ url('SunnifyController.editLink', {id: link.id}) }}" class="btn btn-secondary btn-sm">Edit</a>
+
+                                {% if link.status == 'failed' or link.status == 'completed' %}
+                                <form method="post" action="{{ url('SunnifyController.requeueLink', {id: link.id}) }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Requeue</button>
+                                </form>
+                                {% endif %}
+
+                                <form method="post" action="{{ url('SunnifyController.deleteLink', {id: link.id}) }}"
+                                      onsubmit="return confirm('Delete this link?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

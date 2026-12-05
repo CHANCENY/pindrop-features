@@ -1,0 +1,9 @@
+groups:
+  sunnify_downloader:
+    links:
+      icon: fa fa-music
+      permissions:
+      - sunnify_downloader_links
+      route: SunnifyController.links
+      title: Spotify Links
+      weight: 8
