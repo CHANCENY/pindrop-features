@@ -676,7 +676,7 @@ class MusicIngestService
         } else {
             $tracks_with_missing_lyrics = $database->table('music_tracks')
                 ->whereNull('lyrics')
-                ->whereIn('id', $ids)
+                ->where('id', 'NOT IN', $ids)
                 ->limit(50)
                 ->get();
         }
@@ -719,7 +719,7 @@ class MusicIngestService
                 $status = 'downloaded';
             } elseif (isset($data['plainLyrics']) && !empty($data['plainLyrics'])) {
                 $stats['lyrics_found']++;
-                $this->trackService->update((int) $track['id'], ['lyrics' => $data['syncedLyrics']]);
+                $this->trackService->update((int) $track['id'], ['lyrics' => $data['plainLyrics']]);
                 $log("[plainLyrics] Lyrics ingested for track ID {$track['title']}.", 'ok');
                 $stats['lyrics_imported']++;
                 $status = 'downloaded';
