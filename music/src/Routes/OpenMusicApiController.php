@@ -469,6 +469,60 @@ class OpenMusicApiController extends ControllerBase
 
     }
 
+    #[AttributeRoute('/api/recommendations/[uid:int]', ['GET'], permission: [])]
+    public function getRecommendations(Request $request, string $route_name, array $options): Response
+    {
+        $userId = (int) $request->query->get('uid', 0);
+        $limit = max(1, min(100, (int) $request->query->get('limit', 20)));
+        $page = max(1, (int) $request->query->get('page', 1));
+
+        if ($userId <= 0) {
+            return self::responseBuilder(message: 'Invalid user id', status: false, httpCode: 422);
+        }
+
+        $recentTrackIds = $this->history->recentTrackIdsForUser($userId, 1);
+        if (empty($recentTrackIds)) {
+            return self::responseBuilder([], message: 'No listening history for recommendations');
+        }
+
+        $seed = $this->tracks->find((int) $recentTrackIds[0]);
+        if (!$seed) {
+            return self::responseBuilder([], message: 'No listening history for recommendations');
+        }
+
+        $offset = ($page - 1) * $limit;
+        $maxCandidates = 1000;
+        if ($offset >= $maxCandidates) {
+            return self::responseBuilder([], message: 'Fetched recommended songs');
+        }
+
+        $candidateLimit = min($maxCandidates, $offset + $limit);
+        $recommendations = $this->tracks->related(
+            (int) $seed['id'],
+            $seed['genre'] ?? null,
+            (int) $seed['artist_id'],
+            $candidateLimit
+        );
+
+        usort($recommendations, static function (array $a, array $b): int {
+            $score = static function (array $track): float {
+                $playsScore = log(1 + max(0, (int) ($track['plays_count'] ?? 0)));
+                $likesScore = log(1 + max(0, (int) ($track['likes_count'] ?? 0)));
+
+                return 0.7 * $playsScore + 0.3 * $likesScore;
+            };
+            $scoreDifference = $score($b) <=> $score($a);
+            return $scoreDifference !== 0
+                ? $scoreDifference
+                : ((int) $a['id'] <=> (int) $b['id']);
+        });
+
+        $recommendations = \array_slice($recommendations, $offset, $limit);
+        $recommendations = $this->enrichTracks($recommendations);
+
+        return self::responseBuilder($recommendations, message: 'Fetched recommended songs');
+    }
+
     #[AttributeRoute('/api/music/random-pick', ['GET'], permission: [])]
     public function getRandom(Request $request, string $route_name, array $options)
     {
