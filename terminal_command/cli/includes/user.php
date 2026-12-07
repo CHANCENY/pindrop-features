@@ -180,13 +180,9 @@ function userUpdate(\CLIPrinter $cLIPrinter, ...$values)
     }
 
     if ($user instanceof User) {
-        $placeholders = array_map(function ($item) {
-            return "`{$item}`= :{$item}";
-        }, array_keys($parseColumns));
+        $placeholders = array_map(fn($item) => "`{$item}`= :{$item}", array_keys($parseColumns));
 
-        $wherePlaceholder = array_map(function ($item) {
-            return "`{$item}` = :{$item}";
-        }, array_keys($where));
+        $wherePlaceholder = array_map(fn($item) => "`{$item}` = :{$item}", array_keys($where));
 
         $query = "UPDATE `users` SET " . implode(", ", $placeholders) . " WHERE " . implode("AND", $wherePlaceholder);
 

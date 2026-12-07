@@ -96,7 +96,7 @@ function curl_get_download(string $url, string $downloaddir, \CLIPrinter $printe
             $len = strlen($line);
             if (stripos($line, 'HTTP/') === 0) {
                 $headers = [];
-            } elseif (strpos($line, ':') !== false) {
+            } elseif (str_contains($line, ':')) {
                 [$name, $value] = explode(':', $line, 2);
                 $headers[strtolower(trim($name))] = trim($value);
             }
