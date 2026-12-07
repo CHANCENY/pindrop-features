@@ -707,7 +707,7 @@ Generated: " . date('Y-m-d H:i:s') . "
 
         if (($handle = fopen($filePath, 'r')) !== FALSE) {
             $rowIndex = 0;
-            while (($row = fgetcsv($handle, 1000, ',')) !== FALSE) {
+            while (($row = fgetcsv($handle, 1000, ',', escape: '\\')) !== FALSE) {
                 if ($rowIndex === 0 && $this->isHeaderRow($row)) {
                     $header = $row;
                 } else {
@@ -731,7 +731,7 @@ Generated: " . date('Y-m-d H:i:s') . "
     private function isHeaderRow(array $row): bool
     {
         $expectedHeaders = ['username', 'email', 'first_name', 'last_name', 'role', 'status'];
-        $rowLower = array_map('strtolower', $row);
+        $rowLower = array_map(strtolower(...), $row);
 
         return count(array_intersect($expectedHeaders, $rowLower)) >= 2; // At least 2 expected headers
     }
@@ -936,7 +936,7 @@ Generated: " . date('Y-m-d H:i:s') . "
             }
 
             return false;
-        } catch (Exception $e) {
+        } catch (Exception) {
             return false; // Assume not duplicate on error
         }
     }
@@ -1308,7 +1308,7 @@ Generated: " . date('Y-m-d H:i:s') . "
                 $session->setSessionId($sessionId);
                 $session->setIpAddress($request->getClientIp());
                 $session->setUserAgent($request->headers->get('User-Agent'));
-                $session->setExpiresAt((new DateTime())->add(new DateInterval('PT24H')));
+                $session->setExpiresAt(new DateTime()->add(new DateInterval('PT24H')));
                 $session->setUser($user);
                 $session->setUserData($user->toArray());
 
@@ -1697,16 +1697,14 @@ Generated: " . date('Y-m-d H:i:s') . "
                 'updated_at' => $user->getUpdatedAt(),
                 'status' => $user->getStatus() ?? 'active',
                 'content_count' => 0,
-                'recent_content' => array_map(function ($content) {
-                    return [
-                        'id' => $content->getId(),
-                        'title' => $content->getTitle(),
-                        'type' => $content->getNodeType(),
-                        'status' => $content->getStatus(),
-                        'created_at' => $content->getCreatedAt(),
-                        'url' => '/admin/content/edit/' . $content->getId()
-                    ];
-                }, [])
+                'recent_content' => array_map(fn($content) => [
+                    'id' => $content->getId(),
+                    'title' => $content->getTitle(),
+                    'type' => $content->getNodeType(),
+                    'status' => $content->getStatus(),
+                    'created_at' => $content->getCreatedAt(),
+                    'url' => '/admin/content/edit/' . $content->getId()
+                ], [])
             ];
 
             // Add additional admin-only data if current user is admin
@@ -1960,7 +1958,7 @@ Generated: " . date('Y-m-d H:i:s') . "
                     $session->setSessionId($sessionId);
                     $session->setIpAddress($request->getClientIp());
                     $session->setUserAgent($request->headers->get('User-Agent'));
-                    $session->setExpiresAt((new DateTime())->add(new DateInterval('PT24H')));
+                    $session->setExpiresAt(new DateTime()->add(new DateInterval('PT24H')));
 
                     if ($session->create()) {
                         // Set session cookie
@@ -2043,7 +2041,7 @@ Generated: " . date('Y-m-d H:i:s') . "
                     $session->setSessionId($sessionId);
                     $session->setIpAddress($request->getClientIp());
                     $session->setUserAgent($request->headers->get('User-Agent'));
-                    $session->setExpiresAt((new DateTime())->add(new DateInterval('PT24H')));
+                    $session->setExpiresAt(new DateTime()->add(new DateInterval('PT24H')));
 
                     if ($session->create()) {
                         // Set session cookie

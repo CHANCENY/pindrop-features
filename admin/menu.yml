@@ -35,3 +35,10 @@ groups:
       route: AdminAttributeRouteController.localMailsListing
       title: Local Mails
       weight: 4
+    logs:
+      icon: fa fa-list-alt
+      permissions:
+        - can_view_system_logs
+      route: admin.logs
+      title: System Logs
+      weight: 6

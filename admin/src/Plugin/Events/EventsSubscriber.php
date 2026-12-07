@@ -12,8 +12,8 @@ class EventsSubscriber implements EventsSubscriberInterface
     public function getSubscribedEvents(): array
     {
         return [
-            Events::ADMIN_LOGGED_IN => [$this, 'onAdminLoggedIn'],
-            \Simp\Pindrop\Events\SystemEvents\Events::ENTITY_SAVED => [$this, 'onEntitySaved'],
+            Events::ADMIN_LOGGED_IN => $this->onAdminLoggedIn(...),
+            \Simp\Pindrop\Events\SystemEvents\Events::ENTITY_SAVED => $this->onEntitySaved(...),
         ];
     }
 

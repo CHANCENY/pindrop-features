@@ -50,6 +50,28 @@ admin.dashboard:
     _permission:
     - can_access_admin_panel
 
+# System logs — requires can_view_system_logs
+admin.logs:
+  defaults:
+    _controller: Simp\Pindrop\Modules\admin\src\Controller\LogsController::index
+  methods:
+  - GET
+  path: /admin/logs
+  requirements:
+    _permission:
+    - can_view_system_logs
+
+# Clearing system logs requires a separate destructive-action permission.
+admin.logs.clear:
+  defaults:
+    _controller: Simp\Pindrop\Modules\admin\src\Controller\LogsController::clear
+  methods:
+  - POST
+  path: /admin/logs/clear
+  requirements:
+    _permission:
+    - can_clear_system_logs
+
 # Public home — no authentication required
 admin.home:
   defaults:

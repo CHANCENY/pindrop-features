@@ -39,26 +39,20 @@ class AutocompleteInternal
 
 
 
-        return array_map(function ($result) {
-            return [
-                'value' => "{$result['email']} ({$result['id']})",
-                'label' => "{$result['email']} ({$result['id']})"
-            ];
-        }, $results);
+        return array_map(fn($result) => [
+            'value' => "{$result['email']} ({$result['id']})",
+            'label' => "{$result['email']} ({$result['id']})"
+        ], $results);
     }
 
     public function matchRoutes(string $query, int $limit = 10, $sort = 'DESC', $sort_by = null): array
     {
         $listedRoutes = RouteManager::getAllRoutes();
-        $routes = array_filter($listedRoutes, function ($route) use ($query) {
-            return !str_contains($route['path'], "[") && str_contains($route['route_name'], $query);
-        });
+        $routes = array_filter($listedRoutes, fn($route) => !str_contains($route['path'], "[") && str_contains($route['route_name'], $query));
 
-        return array_map(function ($result) {
-            return [
-                'value' => "{$result['path']} ({$result['route_name']})",
-                'label' => "{$result['path']} ({$result['route_name']})"
-            ];
-        }, array_slice($routes, 0, $limit));
+        return array_map(fn($result) => [
+            'value' => "{$result['path']} ({$result['route_name']})",
+            'label' => "{$result['path']} ({$result['route_name']})"
+        ], array_slice($routes, 0, $limit));
     }
 }

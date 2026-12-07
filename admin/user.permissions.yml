@@ -21,6 +21,9 @@ super_admin:
   can_view_system_logs:
     title: 'Can view system logs'
     description: 'View and download system error and access logs.'
+  can_clear_system_logs:
+    title: 'Can clear system logs'
+    description: 'Clear the active log and its rotated files or delete database logs.'
   can_manage_local_mails:
     title: 'Can manage local mails'
     decription: "Full access to mail save locally"
@@ -44,6 +47,9 @@ admin:
   can_view_system_logs:
     title: 'Can view system logs'
     description: 'View and download system error and access logs.'
+  can_clear_system_logs:
+    title: 'Can clear system logs'
+    description: 'Clear the active log and its rotated files or delete database logs.'
 
 moderator:
   db.accounts.read:

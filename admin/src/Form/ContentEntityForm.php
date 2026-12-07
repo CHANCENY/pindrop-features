@@ -9,7 +9,7 @@ use Simp\Pindrop\Logger\LoggerInterface;
 
 class ContentEntityForm extends FormBase
 {
-    private string $formId;
+    private readonly string $formId;
 
     protected StorageEntity $entity;
 

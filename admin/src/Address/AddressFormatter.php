@@ -14,24 +14,22 @@ class AddressFormatter
     protected string $addressTemplate = "@admin/address/address_template.twig";
 
     protected array $addressFields = [];
-    private string $countryCode;
     protected array $countries = [];
     private array $states = [];
     protected array $counties = [];
     protected array $cities = [];
 
-    public function __construct(string $countryCode)
+    public function __construct(private readonly string $countryCode)
     {
-        $this->countryCode = $countryCode;
         $repository = new AddressFormatRepository();
-        $addressFormat = $repository->get($countryCode);
+        $addressFormat = $repository->get($this->countryCode);
         $this->addressFields = $addressFormat->getRequiredFields();
 
         $countryRepository = new CountryRepository();
         $this->countries = $countryRepository->getAll();
 
         $subdivisionRepository = new SubdivisionRepository();
-        $this->states = $subdivisionRepository->getList([$countryCode]);
+        $this->states = $subdivisionRepository->getList([$this->countryCode]);
     }
 
     /**

@@ -12,13 +12,13 @@ use Symfony\Component\HttpFoundation\Request;
 
 class AdminAttributeRouteController extends ControllerBase
 {
-    private const LISTING_PATH = '/admin/server/mails';
-    private const LIMITS = [10, 25, 50, 100];
-    private const DEFAULT_LIMIT = 25;
-    private const CSRF_KEY = '_local_mails_csrf';
+    private const string LISTING_PATH = '/admin/server/mails';
+    private const array LIMITS = [10, 25, 50, 100];
+    private const int DEFAULT_LIMIT = 25;
+    private const string CSRF_KEY = '_local_mails_csrf';
 
     /** Flash messages that may be shown after a redirect (whitelist, never echo raw input). */
-    private const STATUS_MESSAGES = [
+    private const array STATUS_MESSAGES = [
         'deleted' => 'The mail was deleted.',
     ];
 

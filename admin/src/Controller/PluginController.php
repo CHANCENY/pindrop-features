@@ -18,11 +18,8 @@ use ZipArchive;
  */
 class PluginController extends ControllerBase
 {
-    private AdminService $adminService;
-    
-    public function __construct(AdminService $adminService)
+    public function __construct(private readonly AdminService $adminService)
     {
-        $this->adminService = $adminService;
         parent::__construct();
     }
 
@@ -225,7 +222,7 @@ class PluginController extends ControllerBase
                     } else {
                         $failedPlugins[] = $pluginId;
                     }
-                } catch (\Exception $e) {
+                } catch (\Exception) {
                     $failedPlugins[] = $pluginId;
                 }
             }
@@ -378,7 +375,7 @@ class PluginController extends ControllerBase
                     $zip->extractTo($extractTo);
                     $zip->close();
 
-                    $list = array_diff(scandir($extractTo), array('..', '.'));
+                    $list = array_diff(scandir($extractTo), ['..', '.']);
                     // Find the extracted plugin directory
                     foreach ($list as $item) {
                         $fullPath = $extractTo . DIRECTORY_SEPARATOR . $item;
@@ -399,7 +396,7 @@ class PluginController extends ControllerBase
                 $phar = new \PharData($archivePath);
                 $phar->extractTo($extractTo);
 
-                $list = array_diff(scandir($extractTo), array('..', '.'));
+                $list = array_diff(scandir($extractTo), ['..', '.']);
                 // Find the extracted plugin directory
                 foreach ($list as $item) {
                     $fullPath = $extractTo . DIRECTORY_SEPARATOR . $item;
@@ -412,7 +409,7 @@ class PluginController extends ControllerBase
                     }
                 }
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return null;
         }
         
@@ -440,7 +437,7 @@ class PluginController extends ControllerBase
             }
             
             return $info;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
 
             return null;
         }

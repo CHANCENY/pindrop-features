@@ -14,13 +14,8 @@ use Simp\Pindrop\Plugin\PluginManager;
  */
 class AdminService
 {
-    private LoggerInterface $logger;
-    private PluginManager $pluginManager;
-    
-    public function __construct(LoggerInterface $logger, PluginManager $pluginManager)
+    public function __construct(private readonly LoggerInterface $logger, private readonly PluginManager $pluginManager)
     {
-        $this->logger = $logger;
-        $this->pluginManager = $pluginManager;
     }
     
     /**
