@@ -324,7 +324,8 @@ function downloadPlugin(CLIPrinter $printer, ...$values): void
             sleep(5);
 
             if ($exitCode === 0) {
-                $pluginsPath = $_ENV['PLUGIN_ROOT'];
+                $pluginsPath = rtrim($pluginManager->getPluginRoot(), DIRECTORY_SEPARATOR)
+                    . DIRECTORY_SEPARATOR . 'contrib';
                 if (!is_dir($pluginsPath)) {
                     mkdir($pluginsPath, 0777, true);
                 }
