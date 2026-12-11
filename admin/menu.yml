@@ -1,6 +1,6 @@
 groups:
   admin:
-    dashboard:
+    admin.dashboard:
       icon: fa fa-dashboard
       permissions:
       - can_administer_menus

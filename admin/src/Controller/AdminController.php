@@ -1250,6 +1250,7 @@ Generated: " . date('Y-m-d H:i:s') . "
 
         if ($request->isMethod('POST')) {
             $data = $request->request->all();
+            $sessionCreationAttempted = false;
 
             try {
                 // Validate required fields
@@ -1312,6 +1313,7 @@ Generated: " . date('Y-m-d H:i:s') . "
                 $session->setUser($user);
                 $session->setUserData($user->toArray());
 
+                $sessionCreationAttempted = true;
                 if ($session->create()) {
                     // Set session cookie
                     $settings = new Settings($this->database);
@@ -1343,21 +1345,17 @@ Generated: " . date('Y-m-d H:i:s') . "
                         'ip' => $request->getClientIp()
                     ]);
 
-                    appEvents()->invokeEvents(Events::AUTH_LOGIN, ['session_id' => $sessionId]);
-
                     return $response;
                 } else {
-                    appEvents()->invokeEvents(Events::AUTH_LOGIN_FAILED, [
-                        'email' => $data['email']
-                    ]);
                     throw new RuntimeException("Failed to create session");
                 }
 
             } catch (Exception $e) {
-
-                appEvents()->invokeEvents(Events::AUTH_LOGIN_FAILED, [
-                    'email' => $data['email']
-                ]);
+                if (!$sessionCreationAttempted) {
+                    appEvents()->invokeEvents(Events::AUTH_LOGIN_FAILED, [
+                        'email' => $data['email'] ?? null
+                    ]);
+                }
                 getAppContainer()->get('logger')->error('Login failed', [
                     'error' => $e->getMessage(),
                     'email' => $data['email'] ?? 'unknown',
@@ -1396,7 +1394,6 @@ Generated: " . date('Y-m-d H:i:s') . "
                     'user_id' => $session->getUserId(),
                     'session_id' => $sessionId
                 ]);
-                appEvents()->invokeEvents(Events::AUTH_LOGOUT, ['user_id' => $session->getUserId()]);
             }
         }
 

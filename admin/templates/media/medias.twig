@@ -1,0 +1,46 @@
+{% for file in files %}
+{% set mime = file.filemime|default('') %}
+{% set image_mimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp'] %}
+{% set extension = file.filename|split('.')|last|upper %}
+{% set public_url = file.getPublicUrl() %}
+<article class="media-card" style="position: relative;">
+    <input type="checkbox" class="file-check" value="{{ file.id }}" style="position: absolute;">
+    {% if mime in image_mimes %}
+    <div class="media-card-preview">
+        <img src="{{ public_url }}" alt="{{ file.alt|default(file.filename) }}" loading="lazy" decoding="async">
+    </div>
+    {% else %}
+    <div class="media-card-preview" aria-label="{{ extension|default('FILE') }} file preview">
+        <div class="media-file-type">
+            <span class="media-file-type-icon">{{ extension|default('FILE') }}</span>
+            <span>
+                {% if extension in ['PPT', 'PPTX', 'ODP', 'KEY'] %}
+                Presentation
+                {% elseif mime == 'application/pdf' or extension == 'PDF' %}
+                PDF document
+                {% else %}
+                File
+                {% endif %}
+            </span>
+        </div>
+    </div>
+    {% endif %}
+    <div class="media-card-details">
+        <h3 class="media-card-name" title="{{ file.filename }}">{{ file.filename }}</h3>
+        <div class="media-card-meta">
+            <span>{{ file.filemime|default('Unknown type') }}</span>
+            <span>{{ file.getFormattedSize() }}</span>
+        </div>
+        <a class="media-card-open" href="{{ public_url }}" target="_blank" rel="noopener noreferrer" download>Open
+            file</a>
+    </div>
+</article>
+{% else %}
+<p class="media-empty">
+    {% if filters.search %}
+    No files match “{{ filters.search }}”.
+    {% else %}
+    No files have been uploaded yet.
+    {% endif %}
+</p>
+{% endfor %}

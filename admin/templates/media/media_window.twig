@@ -3,120 +3,198 @@
 {% block title %}Media library{% endblock %}
 
 {% block content %}
-    <section class="media-library" aria-labelledby="media-library-title">
-        <div class="media-library-header">
-            <h2 id="media-library-title">Media library</h2>
-        </div>
 
-        <form class="media-library-toolbar" method="get">
-            <div class="media-search">
-                <label for="media-search">Search files</label>
-                <input
-                    id="media-search"
-                    type="search"
-                    name="search"
-                    value="{{ filters.search }}"
-                    placeholder="Search by filename"
-                >
-                <button class="media-library-button" type="submit">Search</button>
-            </div>
-            <label>
-                Files per page
-                <select class="media-limit" name="limit" onchange="this.form.submit()">
-                    {% for option in [12, 24, 48, 96] %}
-                        <option value="{{ option }}" {% if filters.limit == option %}selected{% endif %}>{{ option }}</option>
-                    {% endfor %}
-                </select>
-            </label>
+<section class="media-library" aria-labelledby="media-library-title">
+    <div class="media-library-header">
+        <h2 id="media-library-title">Media library</h2>
+    </div>
+
+    <form class="media-library-toolbar" method="get">
+        <div class="media-search">
+            <label for="media-search">Search files</label>
+            <input id="media-search" type="search" name="search" value="{{ filters.search }}"
+                placeholder="Search by filename">
+            <button class="media-library-button" type="submit">Search</button>
+        </div>
+        <label>
+            Files per page
+            <select class="media-limit" name="limit" onchange="this.form.submit()">
+                {% for option in [12, 24, 48, 96] %}
+                <option value="{{ option }}" {% if filters.limit==option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </form>
+
+    <section class="media-library-upload" aria-labelledby="media-library-upload-title">
+        <div>
+            <h3 id="media-library-upload-title">Upload a new file</h3>
+            <p>Select a file to add to the media library.</p>
+        </div>
+        <form id="media-upload-form" action="/media/upload" method="post" enctype="multipart/form-data" onsubmit="event.preventDefault(); void (async () => {
+                    const form = event.currentTarget;
+                    const button = form.querySelector('button[type=&quot;submit&quot;]');
+                    const status = form.querySelector('.media-upload-status');
+                    const library = form.closest('.media-library');
+                    const grid = library.querySelector('.media-grid');
+                    button.disabled = true;
+                    status.textContent = 'Uploading...';
+                    status.className = 'media-upload-status is-loading';
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: new FormData(form),
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+
+                        if (!response.ok) {
+                            let message = 'The file could not be uploaded.';
+                            try {
+                                const data = await response.json();
+                                message = data.message || message;
+                            } catch (error) {}
+                            throw new Error(message);
+                        }
+
+                        const toolbar = library.querySelector('.media-library-toolbar');
+                        const refreshParams = new URLSearchParams({
+                            search: toolbar.querySelector('[name=&quot;search&quot;]').value,
+                            limit: toolbar.querySelector('[name=&quot;limit&quot;]').value
+                        });
+                        const refreshResponse = await fetch('/media/windows?' + refreshParams.toString(), {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            cache: 'no-store'
+                        });
+                        if (!refreshResponse.ok) {
+                            throw new Error('The file was uploaded but the library could not be refreshed.');
+                        }
+
+                        const html = await refreshResponse.text();
+                        const parser = new DOMParser();
+                        const document = parser.parseFromString(html, 'text/html');
+                        const refreshedGrid = document.querySelector('.media-grid');
+                        if (!refreshedGrid) {
+                            throw new Error('The refreshed media library could not be loaded.');
+                        }
+
+                        grid.replaceWith(refreshedGrid);
+                        const refreshedPagination = document.querySelector('.media-library-pagination');
+                        const pagination = library.querySelector('.media-library-pagination');
+                        if (pagination) pagination.remove();
+                        if (refreshedPagination) library.append(refreshedPagination);
+
+                        form.reset();
+                        status.textContent = 'File uploaded successfully.';
+                        status.className = 'media-upload-status is-success';
+                    } catch (error) {
+                        status.textContent = error.message;
+                        status.className = 'media-upload-status is-error';
+                    } finally {
+                        button.disabled = false;
+                    }
+                })();">
+            <label for="media-file">Choose file</label>
+            <input id="media-file" type="file" name="file[]" multiple required>
+            <button class="media-library-button" type="submit">Upload</button>
+            <span class="media-upload-status" role="status" aria-live="polite"></span>
         </form>
-
-        <div class="media-grid">
-            {% for file in files %}
-                {% set mime = file.filemime|default('') %}
-                {% set image_mimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp'] %}
-                {% set extension = file.filename|split('.')|last|upper %}
-                {% set public_url = file.getPublicUrl() %}
-                <article class="media-card">
-                    {% if mime in image_mimes %}
-                        <a class="media-card-preview" href="{{ public_url }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ file.filename }}">
-                            <img src="{{ public_url }}" alt="{{ file.alt|default(file.filename) }}" loading="lazy" decoding="async">
-                        </a>
-                    {% else %}
-                        <div class="media-card-preview" aria-label="{{ extension|default('FILE') }} file preview">
-                            <div class="media-file-type">
-                                <span class="media-file-type-icon">{{ extension|default('FILE') }}</span>
-                                <span>
-                                    {% if extension in ['PPT', 'PPTX', 'ODP', 'KEY'] %}
-                                        Presentation
-                                    {% elseif mime == 'application/pdf' or extension == 'PDF' %}
-                                        PDF document
-                                    {% else %}
-                                        File
-                                    {% endif %}
-                                </span>
-                            </div>
-                        </div>
-                    {% endif %}
-                    <div class="media-card-details">
-                        <h3 class="media-card-name" title="{{ file.filename }}">{{ file.filename }}</h3>
-                        <div class="media-card-meta">
-                            <span>{{ file.filemime|default('Unknown type') }}</span>
-                            <span>{{ file.getFormattedSize() }}</span>
-                        </div>
-                        <a class="media-card-open" href="{{ public_url }}" target="_blank" rel="noopener noreferrer" download>Open file</a>
-                    </div>
-                </article>
-            {% else %}
-                <p class="media-empty">
-                    {% if filters.search %}
-                        No files match “{{ filters.search }}”.
-                    {% else %}
-                        No files have been uploaded yet.
-                    {% endif %}
-                </p>
-            {% endfor %}
-        </div>
-
-        {% if pagination.total_items > 0 %}
-            <nav class="media-library-pagination" aria-label="Media library pages">
-                <span>
-                    Showing {{ pagination.showing_start }}–{{ pagination.showing_end }} of {{ pagination.total_items }} files
-                </span>
-                <div class="media-pagination-controls">
-                    {% if pagination.has_previous %}
-                        <a href="?page={{ pagination.previous_page }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">Previous</a>
-                    {% else %}
-                        <button type="button" disabled>Previous</button>
-                    {% endif %}
-
-                    {% set start_page = max(1, pagination.current_page - 2) %}
-                    {% set end_page = min(pagination.total_pages, pagination.current_page + 2) %}
-
-                    {% if start_page > 1 %}
-                        <a href="?page=1&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">1</a>
-                        {% if start_page > 2 %}<span aria-hidden="true">…</span>{% endif %}
-                    {% endif %}
-
-                    {% for page_number in range(start_page, end_page) %}
-                        {% if page_number == pagination.current_page %}
-                            <span class="media-library-button is-current" aria-current="page">{{ page_number }}</span>
-                        {% else %}
-                            <a href="?page={{ page_number }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">{{ page_number }}</a>
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if end_page < pagination.total_pages %}
-                        {% if end_page < pagination.total_pages - 1 %}<span aria-hidden="true">…</span>{% endif %}
-                        <a href="?page={{ pagination.total_pages }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">{{ pagination.total_pages }}</a>
-                    {% endif %}
-
-                    {% if pagination.has_next %}
-                        <a href="?page={{ pagination.next_page }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">Next</a>
-                    {% else %}
-                        <button type="button" disabled>Next</button>
-                    {% endif %}
-                </div>
-            </nav>
-        {% endif %}
     </section>
+
+    <div class="media-grid" id="wertyujhgfdswertyujhgfdwert">
+        {% for file in files %}
+        {% set mime = file.filemime|default('') %}
+        {% set image_mimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp'] %}
+        {% set extension = file.filename|split('.')|last|upper %}
+        {% set public_url = file.getPublicUrl() %}
+        <article class="media-card" style="position: relative;">
+            <input type="checkbox" class="file-check" value="{{ file.id }}" style="position: absolute;">
+            {% if mime in image_mimes %}
+            <div class="media-card-preview">
+                <img src="{{ public_url }}" alt="{{ file.alt|default(file.filename) }}" loading="lazy" decoding="async">
+            </div>
+            {% else %}
+            <div class="media-card-preview" aria-label="{{ extension|default('FILE') }} file preview">
+                <div class="media-file-type">
+                    <span class="media-file-type-icon">{{ extension|default('FILE') }}</span>
+                    <span>
+                        {% if extension in ['PPT', 'PPTX', 'ODP', 'KEY'] %}
+                        Presentation
+                        {% elseif mime == 'application/pdf' or extension == 'PDF' %}
+                        PDF document
+                        {% else %}
+                        File
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+            <div class="media-card-details">
+                <h3 class="media-card-name" title="{{ file.filename }}">{{ file.filename }}</h3>
+                <div class="media-card-meta">
+                    <span>{{ file.filemime|default('Unknown type') }}</span>
+                    <span>{{ file.getFormattedSize() }}</span>
+                </div>
+                <a class="media-card-open" href="{{ public_url }}" target="_blank" rel="noopener noreferrer"
+                    download>Open file</a>
+            </div>
+        </article>
+        {% else %}
+        <p class="media-empty">
+            {% if filters.search %}
+            No files match “{{ filters.search }}”.
+            {% else %}
+            No files have been uploaded yet.
+            {% endif %}
+        </p>
+        {% endfor %}
+    </div>
+
+    {% if pagination.total_items > 0 %}
+    <nav class="media-library-pagination" aria-label="Media library pages">
+        <span>
+            Showing {{ pagination.showing_start }}–{{ pagination.showing_end }} of {{ pagination.total_items }} files
+        </span>
+        <div class="media-pagination-controls">
+            {% if pagination.has_previous %}
+            <a
+                href="?page={{ pagination.previous_page }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">Previous</a>
+            {% else %}
+            <button type="button" disabled>Previous</button>
+            {% endif %}
+
+            {% set start_page = max(1, pagination.current_page - 2) %}
+            {% set end_page = min(pagination.total_pages, pagination.current_page + 2) %}
+
+            {% if start_page > 1 %}
+            <a href="?page=1&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">1</a>
+            {% if start_page > 2 %}<span aria-hidden="true">…</span>{% endif %}
+            {% endif %}
+
+            {% for page_number in range(start_page, end_page) %}
+            {% if page_number == pagination.current_page %}
+            <span class="media-library-button is-current" aria-current="page">{{ page_number }}</span>
+            {% else %}
+            <a href="?page={{ page_number }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">{{
+                page_number }}</a>
+            {% endif %}
+            {% endfor %}
+
+            {% if end_page < pagination.total_pages %} {% if end_page < pagination.total_pages - 1 %}<span
+                aria-hidden="true">…</span>{% endif %}
+                <a
+                    href="?page={{ pagination.total_pages }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">{{
+                    pagination.total_pages }}</a>
+                {% endif %}
+
+                {% if pagination.has_next %}
+                <a
+                    href="?page={{ pagination.next_page }}&amp;search={{ filters.search|url_encode }}&amp;limit={{ filters.limit }}">Next</a>
+                {% else %}
+                <button type="button" disabled>Next</button>
+                {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</section>
 {% endblock %}

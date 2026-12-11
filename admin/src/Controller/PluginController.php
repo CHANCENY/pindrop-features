@@ -18,6 +18,10 @@ use ZipArchive;
  */
 class PluginController extends ControllerBase
 {
+    private const string GITHUB_PLUGIN_REPOSITORY = 'CHANCENY/pindrop-features';
+    private const string GITHUB_PLUGIN_BRANCHES_API = 'https://api.github.com/repos/CHANCENY/pindrop-features/branches?per_page=100';
+    private const int GITHUB_PLUGIN_CATALOG_TTL = 3600;
+
     public function __construct(private readonly AdminService $adminService)
     {
         parent::__construct();
@@ -46,20 +50,53 @@ class PluginController extends ControllerBase
     {
         if ($request->isMethod('POST')) {
             $pluginName = $request->query->get('plugin');
-            
-            if ($pluginName) {
-                $result = $this->adminService->installPlugin($pluginName);
-                
+
+            if (!is_string($pluginName) || $pluginName === '') {
                 return $this->json([
-                    'success' => $result['success'],
-                    'message' => $result['message']
-                ], $result['success'] ? 200 : 400);
+                    'success' => false,
+                    'message' => 'Plugin name required'
+                ], 400);
+            }
+
+            try {
+                $source = $request->query->get('source', 'local');
+                if (!in_array($source, ['local', 'github'], true)) {
+                    return $this->json([
+                        'success' => false,
+                        'message' => 'Invalid plugin source.'
+                    ], 400);
+                }
+
+                $result = $source === 'github'
+                    ? $this->installGithubPlugin($pluginName)
+                    : $this->adminService->installPlugin($pluginName);
+
+                return $this->json($result, $result['success'] ? 200 : 400);
+            } catch (\RuntimeException $e) {
+                return $this->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 400);
+            } catch (\Exception $e) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Plugin installation failed: ' . $e->getMessage()
+                ], 500);
             }
         }
 
+        $catalog = $this->getGithubPluginCatalog();
+        $knownPluginIds = array_fill_keys(array_keys($this->adminService->getPlugins()), true);
+        $githubPlugins = array_values(array_filter(
+            $catalog['plugins'],
+            static fn(array $plugin): bool => !isset($knownPluginIds[$plugin['id']])
+        ));
+
         return $this->renderTwig('admin/plugins/install.twig', [
             'page_title' => 'Install Plugin',
-            'available_plugins' => $this->getAvailablePlugins()
+            'available_plugins' => $this->getAvailablePlugins(),
+            'github_plugins' => $githubPlugins,
+            'github_catalog_error' => $catalog['error']
         ]);
     }
     
@@ -79,6 +116,286 @@ class PluginController extends ControllerBase
         }
         
         return $availablePlugins;
+    }
+
+    /**
+     * Load plugin branches from the public feature repository, using a local
+     * cache to avoid repeatedly consuming GitHub's unauthenticated API quota.
+     *
+     * @return array{plugins: array, error: ?string}
+     */
+    private function getGithubPluginCatalog(): array
+    {
+        $cacheFile = $this->getGithubPluginCatalogCacheFile();
+        $cachedPlugins = [];
+        $cachedAt = 0;
+
+        if (is_file($cacheFile)) {
+            $cachedJson = file_get_contents($cacheFile);
+            if ($cachedJson !== false) {
+                try {
+                    $cachedCatalog = json_decode($cachedJson, true, flags: JSON_THROW_ON_ERROR);
+                    if (isset($cachedCatalog['fetched_at'], $cachedCatalog['plugins'])
+                        && is_int($cachedCatalog['fetched_at'])
+                        && is_array($cachedCatalog['plugins'])) {
+                        $cachedAt = $cachedCatalog['fetched_at'];
+                        $cachedPlugins = array_values(array_filter(
+                            $cachedCatalog['plugins'],
+                            static fn(mixed $plugin): bool => is_array($plugin)
+                                && isset($plugin['id'], $plugin['branch'], $plugin['name'], $plugin['branch_url'])
+                                && is_string($plugin['id'])
+                                && is_string($plugin['branch'])
+                                && is_string($plugin['name'])
+                                && is_string($plugin['branch_url'])
+                                && $plugin['id'] === $plugin['branch']
+                                && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/D', $plugin['id']) === 1
+                        ));
+
+                        if ($cachedAt > time() - self::GITHUB_PLUGIN_CATALOG_TTL) {
+                            return ['plugins' => $cachedPlugins, 'error' => null];
+                        }
+                    }
+                } catch (\JsonException $e) {
+                    error_log('[Pindrop] Ignoring invalid GitHub plugin catalog cache: ' . $e->getMessage());
+                }
+            }
+        }
+
+        try {
+            $context = stream_context_create([
+                'http' => [
+                    'method' => 'GET',
+                    'header' => "Accept: application/vnd.github+json\r\nUser-Agent: Pindrop-Plugin-Manager\r\n",
+                    'timeout' => 8,
+                    'ignore_errors' => true,
+                ],
+            ]);
+            $response = @file_get_contents(self::GITHUB_PLUGIN_BRANCHES_API, false, $context);
+
+            if ($response === false) {
+                throw new \RuntimeException('GitHub plugin catalog could not be reached.');
+            }
+
+            $statusLine = $http_response_header[0] ?? '';
+            if (!preg_match('/\s200(?:\s|$)/', $statusLine)) {
+                throw new \RuntimeException('GitHub plugin catalog returned an unexpected response.');
+            }
+
+            $branches = json_decode($response, true, flags: JSON_THROW_ON_ERROR);
+            if (!is_array($branches) || !array_is_list($branches)) {
+                throw new \RuntimeException('GitHub plugin catalog response is invalid.');
+            }
+
+            $plugins = [];
+            foreach ($branches as $branch) {
+                if (!is_array($branch)) {
+                    continue;
+                }
+
+                $branchName = $branch['name'] ?? '';
+                if (!is_string($branchName) || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/D', $branchName)) {
+                    continue;
+                }
+
+                $displayName = ucwords(str_replace(['_', '-'], ' ', $branchName));
+                $plugins[] = [
+                    'id' => $branchName,
+                    'name' => $displayName,
+                    'branch' => $branchName,
+                    'branch_url' => 'https://github.com/' . self::GITHUB_PLUGIN_REPOSITORY
+                        . '/tree/' . rawurlencode($branchName) . '/' . rawurlencode($branchName),
+                ];
+            }
+
+            $this->writeGithubPluginCatalogCache($cacheFile, $plugins);
+
+            return ['plugins' => $plugins, 'error' => null];
+        } catch (\RuntimeException | \JsonException $e) {
+            error_log('[Pindrop] Failed to load GitHub plugin catalog: ' . $e->getMessage());
+
+            if ($cachedPlugins !== []) {
+                return [
+                    'plugins' => $cachedPlugins,
+                    'error' => 'GitHub could not be reached; showing the last cached plugin list.'
+                ];
+            }
+
+            return [
+                'plugins' => [],
+                'error' => 'GitHub plugin listings are currently unavailable.'
+            ];
+        }
+    }
+
+    private function getGithubPluginCatalogCacheFile(): string
+    {
+        $cacheRoot = rtrim(
+            getenv('CACHE_DIR') ?: dirname(__DIR__, 5) . '/var/cache',
+            DIRECTORY_SEPARATOR
+        );
+
+        return $cacheRoot . '/plugins/github-feature-branches.json';
+    }
+
+    private function writeGithubPluginCatalogCache(string $cacheFile, array $plugins): void
+    {
+        $cacheDirectory = dirname($cacheFile);
+        if (!is_dir($cacheDirectory) && !mkdir($cacheDirectory, 0755, true) && !is_dir($cacheDirectory)) {
+            error_log('[Pindrop] Could not create GitHub plugin catalog cache directory.');
+            return;
+        }
+
+        $temporaryFile = $cacheFile . '.' . getmypid() . '.tmp';
+        $json = json_encode(
+            ['fetched_at' => time(), 'plugins' => $plugins],
+            JSON_THROW_ON_ERROR
+        );
+
+        if (file_put_contents($temporaryFile, $json, LOCK_EX) === false
+            || !rename($temporaryFile, $cacheFile)) {
+            if (is_file($temporaryFile)) {
+                unlink($temporaryFile);
+            }
+            error_log('[Pindrop] Could not write GitHub plugin catalog cache.');
+        }
+    }
+
+    /**
+     * Download and install a plugin branch from the feature repository.
+     */
+    private function installGithubPlugin(string $pluginId): array
+    {
+        if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/D', $pluginId)) {
+            throw new \RuntimeException('Invalid plugin identifier.');
+        }
+
+        $catalog = $this->getGithubPluginCatalog();
+        $branch = null;
+        foreach ($catalog['plugins'] as $plugin) {
+            if ($plugin['id'] === $pluginId && $plugin['branch'] === $pluginId) {
+                $branch = $plugin['branch'];
+                break;
+            }
+        }
+
+        if ($branch === null) {
+            throw new \RuntimeException(
+                $catalog['error'] ?? 'Plugin branch not found in the GitHub catalog.'
+            );
+        }
+
+        $pluginManager = $this->adminService->getPluginManager();
+        if ($pluginManager->getPlugin($pluginId) !== null) {
+            throw new \RuntimeException("Plugin '{$pluginId}' already exists locally.");
+        }
+
+        $contribDirectory = rtrim($pluginManager->getPluginRoot(), DIRECTORY_SEPARATOR)
+            . DIRECTORY_SEPARATOR . 'contrib';
+        if (!is_dir($contribDirectory)
+            && !mkdir($contribDirectory, 0755, true)
+            && !is_dir($contribDirectory)) {
+            throw new \RuntimeException('Could not create the contributed plugins directory.');
+        }
+
+        $targetDirectory = $contribDirectory . DIRECTORY_SEPARATOR . $pluginId;
+        if (file_exists($targetDirectory)) {
+            throw new \RuntimeException("Plugin directory '{$pluginId}' already exists.");
+        }
+
+        $temporaryDirectory = $contribDirectory . DIRECTORY_SEPARATOR
+            . '.github-install-' . bin2hex(random_bytes(8));
+        if (!mkdir($temporaryDirectory, 0755)) {
+            throw new \RuntimeException('Could not create a temporary plugin download directory.');
+        }
+
+        try {
+            $repositoryDirectory = $temporaryDirectory . DIRECTORY_SEPARATOR . 'repository';
+            $process = proc_open(
+                [
+                    'git',
+                    'clone',
+                    '--quiet',
+                    '--depth=1',
+                    '--branch',
+                    $branch,
+                    '--single-branch',
+                    'https://github.com/' . self::GITHUB_PLUGIN_REPOSITORY . '.git',
+                    $repositoryDirectory,
+                ],
+                [
+                    0 => ['pipe', 'r'],
+                    1 => ['pipe', 'w'],
+                    2 => ['redirect', 1],
+                ],
+                $pipes
+            );
+
+            if (!is_resource($process)) {
+                throw new \RuntimeException('Could not start Git to download the plugin.');
+            }
+
+            fclose($pipes[0]);
+            $output = stream_get_contents($pipes[1]);
+            fclose($pipes[1]);
+            $exitCode = proc_close($process);
+
+            if ($exitCode !== 0) {
+                throw new \RuntimeException('GitHub plugin download failed: ' . trim($output));
+            }
+
+            $sourceDirectory = $repositoryDirectory . DIRECTORY_SEPARATOR . $pluginId;
+            if (!is_dir($sourceDirectory)) {
+                throw new \RuntimeException('The selected branch does not contain its matching plugin folder.');
+            }
+
+            $pluginInfo = $this->validatePluginStructure($sourceDirectory);
+            if ($pluginInfo === null) {
+                throw new \RuntimeException('The selected branch does not contain a valid plugin info.yml.');
+            }
+
+            if (file_exists($targetDirectory) || !rename($sourceDirectory, $targetDirectory)) {
+                throw new \RuntimeException('Could not move the downloaded plugin into modules/contrib.');
+            }
+
+            $newPlugins = $pluginManager->rediscoverPlugins();
+            if (!in_array($pluginId, $newPlugins, true) || !$pluginManager->installPlugin($pluginId)) {
+                throw new \RuntimeException(
+                    "Plugin files were downloaded, but '{$pluginId}' could not be installed. "
+                    . 'The plugin remains in modules/contrib for review.'
+                );
+            }
+
+            return [
+                'success' => true,
+                'message' => "Plugin '{$pluginId}' downloaded and installed successfully.",
+                'plugin' => $pluginInfo,
+            ];
+        } finally {
+            $this->removeTemporaryDirectory($temporaryDirectory);
+        }
+    }
+
+    private function removeTemporaryDirectory(string $directory): void
+    {
+        if (is_link($directory) || is_file($directory)) {
+            unlink($directory);
+            return;
+        }
+
+        if (!is_dir($directory)) {
+            return;
+        }
+
+        foreach (array_diff(scandir($directory), ['.', '..']) as $entry) {
+            $path = $directory . DIRECTORY_SEPARATOR . $entry;
+            if (is_link($path) || is_file($path)) {
+                unlink($path);
+            } elseif (is_dir($path)) {
+                $this->removeTemporaryDirectory($path);
+            }
+        }
+
+        rmdir($directory);
     }
     
     /**
@@ -310,7 +627,11 @@ class PluginController extends ControllerBase
                     $pluginRoot = $this->adminService->getPluginManager()->getPluginRoot();
                     $list = explode('/', $pluginDir);
                     $name = end($list);
-                    $targetDir = $pluginRoot . '/' . $name;
+                    $contribRoot = $pluginRoot . '/contrib';
+                    if (!is_dir($contribRoot)) {
+                        mkdir($contribRoot, 0755, true);
+                    }
+                    $targetDir = $contribRoot . '/' . $name;
                     
                     // Check if plugin already exists
                     if (is_dir($targetDir)) {
@@ -326,11 +647,19 @@ class PluginController extends ControllerBase
                     $newPlugins = $this->adminService->getPluginManager()->rediscoverPlugins();
                     
                     if (in_array($name, $newPlugins)) {
+                        $installed = $this->adminService->getPluginManager()->installPlugin($name);
+                        if ($installed) {
+                            return $this->json([
+                                'success' => true,
+                                'message' => 'Plugin uploaded and installed successfully: ' . $name,
+                                'plugin' => $pluginInfo
+                            ]);
+                        }
+
                         return $this->json([
-                            'success' => true,
-                            'message' => 'Plugin uploaded and installed successfully: ' . $name,
-                            'plugin' => $pluginInfo
-                        ]);
+                            'success' => false,
+                            'message' => 'Plugin uploaded but installation failed: ' . $name
+                        ], 500);
                     } else {
                         return $this->json([
                             'success' => false,
