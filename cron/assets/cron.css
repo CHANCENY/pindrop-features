@@ -425,6 +425,13 @@ tbody tr:hover td { background: var(--bg2); }
     border-bottom: 0.5px solid var(--border);
 }
 
+.form-intro {
+    margin: -10px 0 22px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
 .field {
     margin-bottom: 16px;
 }
@@ -496,6 +503,7 @@ tbody tr:hover td { background: var(--bg2); }
 .preset {
     font-size: 10px;
     font-family: var(--mono);
+    line-height: 1.4;
     padding: 3px 9px;
     border: 0.5px solid var(--border2);
     border-radius: 20px;
@@ -504,6 +512,12 @@ tbody tr:hover td { background: var(--bg2); }
     color: var(--muted);
     text-decoration: none;
     display: inline-block;
+}
+
+.preset[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--text);
+    border-color: var(--text);
 }
 
 .preset:hover { background: var(--bg); color: var(--text); border-color: var(--text); }

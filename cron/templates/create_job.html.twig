@@ -3,7 +3,7 @@
 
 {% block head %}
 
-    <link rel="stylesheet" href="/modules/cron/assets/cron.css">
+    <link rel="stylesheet" href="{{ plugin_asset('cron', 'css', 'cron.css') }}">
 
 {% endblock %}
 
@@ -15,6 +15,10 @@
         <form method="post" class="form-main">
             <div class="form-card">
                 <div class="form-card-title">Create new job</div>
+                <p class="form-intro">
+                    A job defines what to run and its settings. It does not set a run time;
+                    create a schedule afterward to choose when this job runs.
+                </p>
 
                 <!-- Basic info -->
                 <div class="form-row">
@@ -61,9 +65,6 @@
                         </select>
                     </div>
                 </div>
-
-                <!-- Schedule -->
-                <div class="section-title">Schedule</div>
 
                 <!-- Command -->
                 <div class="section-title">Command</div>
@@ -139,6 +140,6 @@
 
 {% block scripts %}
 
-    <script src="/modules/cron/assets/cron.js"></script>
+    <script src="{{ plugin_asset('cron', 'js', 'cron.js') }}"></script>
 
 {% endblock %}

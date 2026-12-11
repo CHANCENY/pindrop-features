@@ -3,7 +3,7 @@
 
 {% block head %}
 
-    <link rel="stylesheet" href="/modules/cron/assets/cron.css">
+    <link rel="stylesheet" href="{{ plugin_asset('cron', 'css', 'cron.css') }}">
 
 {% endblock %}
 
@@ -42,6 +42,6 @@
 
 {% block scripts %}
 
-    <script src="/modules/cron/assets/cron.js"></script>
+    <script src="{{ plugin_asset('cron', 'js', 'cron.js') }}"></script>
 
 {% endblock %}

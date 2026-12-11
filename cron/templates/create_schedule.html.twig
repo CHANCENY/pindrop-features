@@ -3,7 +3,7 @@
 
 {% block head %}
 
-    <link rel="stylesheet" href="/modules/cron/assets/cron.css">
+    <link rel="stylesheet" href="{{ plugin_asset('cron', 'css', 'cron.css') }}">
 
 {% endblock %}
 
@@ -15,6 +15,10 @@
         <form method="post" class="form-main">
             <div class="form-card">
                 <div class="form-card-title">Create new schedule</div>
+                <p class="form-intro">
+                    A schedule links an existing job to a cron expression and a subscriber.
+                    It controls when the job runs; create a job first to define what will run.
+                </p>
 
                 <!-- Basic info -->
                 <div class="form-row">
@@ -37,17 +41,27 @@
 
                 <div class="field">
                     <label>Cron expression</label>
-                    <input name="expression" type="text" class="mono-input" placeholder="* * * * *" value="0 * * * *" />
-                    <div class="field-hint valid">→ Every hour at minute 0</div>
+                    <input id="cron-expression" name="expression" type="text" class="mono-input" placeholder="* * * * *" value="0 * * * *" />
+                    <div id="cron-expression-hint" class="field-hint valid" aria-live="polite">→ Every hour</div>
                     <div class="presets">
-                        <span class="preset">* * * * *&nbsp; every min</span>
-                        <span class="preset">0 * * * *&nbsp; hourly</span>
-                        <span class="preset">0 0 * * *&nbsp; daily</span>
-                        <span class="preset">0 0 * * 0&nbsp; weekly</span>
-                        <span class="preset">0 0 1 * *&nbsp; monthly</span>
-                        <span class="preset">*/5 * * * *&nbsp; every 5m</span>
-                        <span class="preset">*/15 * * * *&nbsp; every 15m</span>
-                        <span class="preset">0 9-17 * * 1-5&nbsp; business hrs</span>
+                        <button type="button" class="preset" data-cron-expression="* * * * *" data-cron-description="Every minute" aria-pressed="false">* * * * *&nbsp; every minute</button>
+                        <button type="button" class="preset" data-cron-expression="*/2 * * * *" data-cron-description="Every 2 minutes" aria-pressed="false">*/2 * * * *&nbsp; every 2 minutes</button>
+                        <button type="button" class="preset" data-cron-expression="*/5 * * * *" data-cron-description="Every 5 minutes" aria-pressed="false">*/5 * * * *&nbsp; every 5 minutes</button>
+                        <button type="button" class="preset" data-cron-expression="*/10 * * * *" data-cron-description="Every 10 minutes" aria-pressed="false">*/10 * * * *&nbsp; every 10 minutes</button>
+                        <button type="button" class="preset" data-cron-expression="*/15 * * * *" data-cron-description="Every 15 minutes" aria-pressed="false">*/15 * * * *&nbsp; every 15 minutes</button>
+                        <button type="button" class="preset" data-cron-expression="*/30 * * * *" data-cron-description="Every 30 minutes" aria-pressed="false">*/30 * * * *&nbsp; every 30 minutes</button>
+                        <button type="button" class="preset" data-cron-expression="0 * * * *" data-cron-description="Every hour" aria-pressed="true">0 * * * *&nbsp; hourly</button>
+                        <button type="button" class="preset" data-cron-expression="0 */2 * * *" data-cron-description="Every 2 hours" aria-pressed="false">0 */2 * * *&nbsp; every 2 hours</button>
+                        <button type="button" class="preset" data-cron-expression="0 */6 * * *" data-cron-description="Every 6 hours" aria-pressed="false">0 */6 * * *&nbsp; every 6 hours</button>
+                        <button type="button" class="preset" data-cron-expression="0 0 * * *" data-cron-description="Daily at midnight" aria-pressed="false">0 0 * * *&nbsp; daily at midnight</button>
+                        <button type="button" class="preset" data-cron-expression="0 9 * * *" data-cron-description="Daily at 9:00 AM" aria-pressed="false">0 9 * * *&nbsp; daily at 9 AM</button>
+                        <button type="button" class="preset" data-cron-expression="0 9 * * 1-5" data-cron-description="Weekdays at 9:00 AM" aria-pressed="false">0 9 * * 1-5&nbsp; weekdays at 9 AM</button>
+                        <button type="button" class="preset" data-cron-expression="0 0 * * 1" data-cron-description="Every Monday at midnight" aria-pressed="false">0 0 * * 1&nbsp; every Monday</button>
+                        <button type="button" class="preset" data-cron-expression="0 0 * * 0" data-cron-description="Every Sunday at midnight" aria-pressed="false">0 0 * * 0&nbsp; every Sunday</button>
+                        <button type="button" class="preset" data-cron-expression="0 0 1 * *" data-cron-description="On the first day of every month" aria-pressed="false">0 0 1 * *&nbsp; first of month</button>
+                        <button type="button" class="preset" data-cron-expression="0 0 15 * *" data-cron-description="On the 15th day of every month" aria-pressed="false">0 0 15 * *&nbsp; 15th of month</button>
+                        <button type="button" class="preset" data-cron-expression="0 0 1 1 *" data-cron-description="Every January 1st at midnight" aria-pressed="false">0 0 1 1 *&nbsp; yearly</button>
+                        <button type="button" class="preset" data-cron-expression="0 9-17 * * 1-5" data-cron-description="Every hour on weekdays from 9 AM to 5 PM" aria-pressed="false">0 9-17 * * 1-5&nbsp; weekday business hours</button>
                     </div>
                 </div>
 
@@ -98,6 +112,6 @@
 
 {% block scripts %}
 
-    <script src="/modules/cron/assets/cron.js"></script>
+    <script src="{{ plugin_asset('cron', 'js', 'cron.js') }}"></script>
 
 {% endblock %}
