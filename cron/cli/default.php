@@ -42,7 +42,7 @@ function runScheduler(CLIPrinter $printer, ...$values): void
 
         if (isFunctionEnabled('exec')) {
             exec($command);
-            $printer->printLine("Schedules dispatched!", GREEN);
+            $printer->printLine("Schedules dispatched! [".$subscriber->name(). "]", GREEN);
         } else {
             $printer->printLine("exec php function is disabled.");
         }

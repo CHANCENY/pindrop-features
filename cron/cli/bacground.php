@@ -5,7 +5,7 @@ use Simp\Pindrop\Modules\cron\src\Plugin\Cron\Schedule;
 use Simp\Pindrop\Modules\cron\src\Plugin\Cron\SchedulerManager;
 use Simp\Pindrop\Plugin\PluginManager;
 
-$vendor = __DIR__ . "/../../../cli/cli.inc.php";
+$vendor = __DIR__ . "/../../../../cli/cli.inc.php";
 
 require_once $vendor;
 
