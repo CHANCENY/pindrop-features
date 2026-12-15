@@ -1,0 +1,8 @@
+api_auth.token_manager:
+  class: Simp\Pindrop\Modules\api_auth\src\Service\TokenManager
+  arguments:
+    - "@database"
+    - "@logger"
+  tags:
+    - "api"
+    - "authentication"

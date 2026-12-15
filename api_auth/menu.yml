@@ -1,0 +1,9 @@
+groups:
+  admin:
+    api_tokens:
+      icon: fa fa-key
+      permissions:
+      - can_manage_api_tokens
+      route: api_auth.tokens
+      title: API Tokens
+      weight: 7

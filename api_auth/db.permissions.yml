@@ -1,0 +1,12 @@
+# API Auth Plugin — Database Permission Rules
+# Maps permission keys (defined in user.permissions.yml) to table operations.
+
+db.api_tokens.full:
+  description: 'Full access to the api_tokens table.'
+  owned_by: api_auth
+  tables:
+    api_tokens:
+      - select
+      - insert
+      - update
+      - delete

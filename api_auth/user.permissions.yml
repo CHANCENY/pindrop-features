@@ -1,0 +1,19 @@
+# API Auth Plugin — User Permission Definitions
+# Only super_admin and developer receive these. Plugin roles do not inherit
+# from their parent, so the developer role lists everything it needs explicitly.
+
+super_admin:
+  can_manage_api_tokens:
+    title: 'Can manage API tokens'
+    description: 'Create, revoke and delete API tokens. Super admins can also see and revoke tokens of other users.'
+  db.api_tokens.full:
+    title: 'Full api_tokens database access'
+    description: 'Full select/insert/update/delete on the api_tokens table.'
+
+developer:
+  can_manage_api_tokens:
+    title: 'Can manage API tokens'
+    description: 'Create, revoke and delete their own API tokens.'
+  db.api_tokens.full:
+    title: 'Full api_tokens database access'
+    description: 'Full select/insert/update/delete on the api_tokens table.'

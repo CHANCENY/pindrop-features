@@ -1,0 +1,6 @@
+# API Auth Plugin — Role Definitions
+
+developer:
+  label: 'Developer'
+  description: 'Can create and manage their own API tokens.'
+  parent: 'user'

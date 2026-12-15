@@ -1,0 +1,8 @@
+name: "API Auth"
+description: "Bearer token authentication for REST API requests, with a panel to create, revoke and delete tokens"
+version: 1.0.0
+author: "Pin drop Team"
+website: "https://pindrop.dev"
+license: "MIT"
+dependencies:
+  - admin

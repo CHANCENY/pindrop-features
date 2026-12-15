@@ -1,0 +1,173 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}API tokens{% endblock %}
+
+{% block content %}
+
+<style>
+    .at h1 { margin: 0 0 .25rem; }
+    .at-sub { margin: 0 0 1.25rem; opacity: .7; }
+    .at-alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+    .at-ok  { border-color: #2e7d32; background: rgba(46, 125, 50, .12); }
+    .at-err { border-color: #c62828; background: rgba(198, 40, 40, .12); }
+    .at-new { border-color: #f9a825; background: rgba(249, 168, 37, .12); }
+    .at-new-row { display: flex; gap: .5rem; margin: .5rem 0; }
+    .at-new-row input { flex: 1; font-family: monospace; padding: .45rem .6rem; }
+    .at-card { border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; padding: 1rem; margin-bottom: 1.25rem; }
+    .at-card h2 { margin: 0 0 .75rem; font-size: 1.05rem; }
+    .at-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 0; }
+    .at-field { display: flex; flex-direction: column; gap: .25rem; }
+    .at-field label { font-size: .8rem; opacity: .7; }
+    .at-field input, .at-field select { padding: .4rem .6rem; font: inherit; }
+    .at-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+    .at-table-wrap { overflow-x: auto; border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; }
+    .at-table { width: 100%; border-collapse: collapse; }
+    .at-table th, .at-table td { padding: .6rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128, 128, 128, .25); }
+    .at-table tr:last-child td { border-bottom: 0; }
+    .at-table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; opacity: .7; white-space: nowrap; }
+    .at-muted { opacity: .65; }
+    .at-badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid rgba(128, 128, 128, .5); }
+    .at-badge-active { border-color: #2e7d32; color: #2e7d32; }
+    .at-badge-revoked { border-color: #c62828; color: #c62828; }
+    .at-badge-expired { border-color: #8d6e00; color: #8d6e00; }
+    .at-actions { display: flex; gap: .5rem; align-items: center; white-space: nowrap; }
+    .at-actions form { margin: 0; }
+    .at-btn { display: inline-block; padding: .35rem .75rem; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .6); background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; text-decoration: none; }
+    .at-btn:hover { background: rgba(128, 128, 128, .15); }
+    .at-btn-danger { border-color: #c62828; color: #c62828; }
+    .at-btn-danger:hover { background: rgba(198, 40, 40, .12); }
+    .at-empty { padding: 2rem 1rem; text-align: center; border: 1px dashed rgba(128, 128, 128, .5); border-radius: 6px; }
+    .at pre { white-space: pre-wrap; word-break: break-all; padding: .75rem; border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; margin: .5rem 0 0; }
+</style>
+
+<div class="at">
+
+    <h1>API tokens</h1>
+    <p class="at-sub">
+        {% if view_all %}Tokens of all users.{% else %}Your tokens.{% endif %}
+        A token lets a script act as you through the REST API, with your permissions.
+    </p>
+
+    {% if status_message %}
+        <div class="at-alert at-ok" role="status">{{ status_message }}</div>
+    {% endif %}
+    {% if error %}
+        <div class="at-alert at-err" role="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if new_token %}
+        <div class="at-alert at-new" role="status">
+            <strong>New token for "{{ new_token_name }}"</strong>
+            <div class="at-new-row">
+                <input type="text" id="at-new-token" value="{{ new_token }}" readonly onfocus="this.select()">
+                <button type="button" class="at-btn"
+                        onclick="var i=document.getElementById('at-new-token');i.select();if(navigator.clipboard){navigator.clipboard.writeText(i.value);}this.textContent='Copied';">Copy</button>
+            </div>
+            <div>Store it somewhere safe now. Only a hash is kept, so it cannot be shown again. If you lose it, revoke it and create a new one.</div>
+        </div>
+    {% endif %}
+
+    <div class="at-card">
+        <h2>Create a token</h2>
+        <form method="post" action="{{ list_path }}/create" class="at-form" autocomplete="off">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <div class="at-field">
+                <label for="at-name">Name</label>
+                <input type="text" id="at-name" name="name" required minlength="{{ min_name }}" maxlength="{{ max_name }}" placeholder="e.g. CI deploy script">
+            </div>
+            <div class="at-field">
+                <label for="at-expiry">Expires</label>
+                <select id="at-expiry" name="expires_in_days">
+                    {% for days in expiry_options %}
+                        <option value="{{ days }}" {% if days == 90 %}selected{% endif %}>
+                            {% if days == 0 %}Never{% else %}In {{ days }} days{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="at-btn">Create token</button>
+        </form>
+        <p class="at-muted">Up to {{ max_tokens }} active tokens per user. Prefer an expiry; "Never" tokens stay valid until revoked.</p>
+    </div>
+
+    <div class="at-card">
+        <h2>Using a token</h2>
+        <p class="at-muted">Send both headers. Requests without the <code>{{ api_header }}</code> header are treated as normal browser requests and the token is ignored.</p>
+<pre>curl -H "{{ api_header }}: 1" \
+     -H "Authorization: Bearer pdt_YOUR_TOKEN" \
+     https://your-site.example/your/endpoint</pre>
+    </div>
+
+    <div class="at-toolbar">
+        <strong>{{ tokens|length }} token{{ tokens|length == 1 ? '' : 's' }}</strong>
+        {% if can_view_all %}
+            {% if view_all %}
+                <a class="at-btn" href="{{ list_path }}">Show only mine</a>
+            {% else %}
+                <a class="at-btn" href="{{ list_path }}?scope=all">Show all users' tokens</a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if tokens is empty %}
+        <div class="at-empty">No tokens yet. Create one above.</div>
+    {% else %}
+        <div class="at-table-wrap">
+            <table class="at-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        {% if view_all %}<th>Owner</th>{% endif %}
+                        <th>Token</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Expires</th>
+                        <th>Last used</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for token in tokens %}
+                    <tr>
+                        <td>{{ token.name }}</td>
+                        {% if view_all %}<td>{{ token.owner }}</td>{% endif %}
+                        <td><code>{{ token.token_prefix }}&hellip;</code></td>
+                        <td><span class="at-badge at-badge-{{ token.status }}">{{ token.status }}</span></td>
+                        <td>{{ token.created_at }}</td>
+                        <td>{{ token.expires_at ?: 'Never' }}</td>
+                        <td>
+                            {% if token.last_used_at %}
+                                {{ token.last_used_at }}
+                                {% if token.last_used_ip %}<br><span class="at-muted">{{ token.last_used_ip }}</span>{% endif %}
+                            {% else %}
+                                <span class="at-muted">Never</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="at-actions">
+                                {% if token.status == 'active' %}
+                                    <form method="post" action="{{ list_path }}/revoke" onsubmit="return confirm('Revoke this token? Requests using it will be rejected immediately.');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="id" value="{{ token.id }}">
+                                        {% if view_all %}<input type="hidden" name="scope" value="all">{% endif %}
+                                        <button type="submit" class="at-btn">Revoke</button>
+                                    </form>
+                                {% endif %}
+                                <form method="post" action="{{ list_path }}/delete" onsubmit="return confirm('Delete this token permanently?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="id" value="{{ token.id }}">
+                                    {% if view_all %}<input type="hidden" name="scope" value="all">{% endif %}
+                                    <button type="submit" class="at-btn at-btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

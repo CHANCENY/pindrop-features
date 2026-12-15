@@ -1,0 +1,43 @@
+# Token management panel.
+# AuthMiddleware lets every admin-level role through, so the controller ALSO enforces
+# "super_admin or developer only" and refuses requests authenticated by an API token.
+
+api_auth.tokens:
+  defaults:
+    _controller: Simp\Pindrop\Modules\api_auth\src\Controller\TokenController::index
+  methods:
+  - GET
+  path: /admin/api-tokens
+  requirements:
+    _permission:
+    - can_manage_api_tokens
+
+api_auth.tokens.create:
+  defaults:
+    _controller: Simp\Pindrop\Modules\api_auth\src\Controller\TokenController::store
+  methods:
+  - POST
+  path: /admin/api-tokens/create
+  requirements:
+    _permission:
+    - can_manage_api_tokens
+
+api_auth.tokens.revoke:
+  defaults:
+    _controller: Simp\Pindrop\Modules\api_auth\src\Controller\TokenController::revoke
+  methods:
+  - POST
+  path: /admin/api-tokens/revoke
+  requirements:
+    _permission:
+    - can_manage_api_tokens
+
+api_auth.tokens.delete:
+  defaults:
+    _controller: Simp\Pindrop\Modules\api_auth\src\Controller\TokenController::delete
+  methods:
+  - POST
+  path: /admin/api-tokens/delete
+  requirements:
+    _permission:
+    - can_manage_api_tokens
