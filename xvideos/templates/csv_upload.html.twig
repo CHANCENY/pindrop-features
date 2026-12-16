@@ -1,0 +1,13 @@
+{% extends 'templates/base.twig' %}
+
+{% block title %}Upload CSV for splitting{% endblock %}
+
+{% block content %}
+<main>
+    <h1>Upload CSV for splitting</h1>
+    {% if message %}
+        <p role="status">{{ message }}</p>
+    {% endif %}
+    {{ form_html|raw }}
+</main>
+{% endblock %}

@@ -1,0 +1,27 @@
+db.xvideos.read:
+  description: 'Read Xvideos records and their related metadata.'
+  owned_by: xvideos
+  tables:
+    xvideos_videos: [select]
+    xvideos_tags: [select]
+    xvideos_performers: [select]
+    xvideos_categories: [select]
+    xvideos_channels: [select]
+    xvideos_video_tags: [select]
+    xvideos_video_performers: [select]
+    xvideos_video_categories: [select]
+    xvideos_video_channels: [select]
+
+db.xvideos.full:
+  description: 'Full access to Xvideos records and their related metadata.'
+  owned_by: xvideos
+  tables:
+    xvideos_videos: [select, insert, update, delete]
+    xvideos_tags: [select, insert, update, delete]
+    xvideos_performers: [select, insert, update, delete]
+    xvideos_categories: [select, insert, update, delete]
+    xvideos_channels: [select, insert, update, delete]
+    xvideos_video_tags: [select, insert, update, delete]
+    xvideos_video_performers: [select, insert, update, delete]
+    xvideos_video_categories: [select, insert, update, delete]
+    xvideos_video_channels: [select, insert, update, delete]

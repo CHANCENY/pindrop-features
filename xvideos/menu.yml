@@ -1,0 +1,8 @@
+groups:
+  admin:
+    xvideos:
+      title: Xvideos
+      route: xvideos.csv_upload
+      icon: fa fa-file-csv
+      weight: 30
+      roles: [admin, super_admin]

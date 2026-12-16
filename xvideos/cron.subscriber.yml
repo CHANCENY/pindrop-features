@@ -1,0 +1,3 @@
+- Simp\Pindrop\Modules\xvideos\src\Plugin\Cron\CsvSplitSubscriber
+- Simp\Pindrop\Modules\xvideos\src\Plugin\Cron\XvideosImportSubscriber
+- Simp\Pindrop\Modules\xvideos\src\Plugin\Cron\XvideosExportZipdownloaderSubscriber

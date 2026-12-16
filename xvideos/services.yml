@@ -1,0 +1,13 @@
+xvideos.split.service:
+  class: Simp\Pindrop\Modules\xvideos\src\Service\SpliterService
+  arguments:
+  tags:
+    - "split"
+
+xvideos.csv_to_json:
+  class: Simp\Pindrop\Modules\xvideos\src\Service\CsvToJson
+
+xvideos.api.service:
+  class: Simp\Pindrop\Modules\xvideos\src\Service\XvideosApiService
+  arguments:
+    - "@database"

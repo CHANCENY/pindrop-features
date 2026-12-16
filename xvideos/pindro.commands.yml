@@ -1,0 +1,4 @@
+xvideos.default:
+  name: "Xvideos"
+  script: "modules/custom/xvideos/cli/xvideos.php"
+  status: true

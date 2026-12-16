@@ -1,0 +1,9 @@
+name: Xvideos
+description: 'This pllugin provide xvideos database through api access.'
+version: 1.0.0
+author: 'Chance Nyasulu'
+website: 'https://pindrop.dev'
+license: MIT
+dependencies:
+  - cron
+  - api_auth

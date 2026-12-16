@@ -1,0 +1,7 @@
+xvideos.csv_split:
+  class: Simp\Pindrop\Modules\xvideos\src\Plugin\CronDefinition\CsvSplitDefinition
+  status: true
+
+xvideos.csv_import:
+  class: Simp\Pindrop\Modules\xvideos\src\Plugin\CronDefinition\XvideosImportDefinition
+  status: true
