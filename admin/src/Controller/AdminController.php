@@ -267,6 +267,7 @@ class AdminController extends ControllerBase
         return $this->renderTwig('admin/users/create.twig', [
             'page_title' => 'Create User',
             'roles' => $roles,
+
             'statuses' => [
                 'active' => 'Active',
                 'inactive' => 'Inactive',
@@ -329,14 +330,19 @@ class AdminController extends ControllerBase
             }
         }
 
+        /**
+         * @var PluginManager $pluginManager
+         */
+        $pluginManager = getAppContainer()->get('plugin.manager');
+
+        $roles = $pluginManager->getAllRoles();
+       
         return $this->renderTwig('admin/users/edit.twig', [
             'page_title' => 'Edit User',
             'user' => $user,
-            'roles' => [
-                'super_admin' => 'Super Administrator',
-                'admin' => 'Administrator',
-                'moderator' => 'Moderator',
-                'user' => 'User'
+            'roles' => $roles,
+            'data' => [
+                'role' => $user->getRole()
             ],
             'statuses' => [
                 'active' => 'Active',
