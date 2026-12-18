@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Simp\Pindrop\Modules\api_auth\src\Service;
 
 use InvalidArgumentException;
+use Simp\Pindrop\Database\DatabasePermissionGuard;
 use Simp\Pindrop\Database\DatabaseService;
 use Simp\Pindrop\Entity\User\User;
 use Simp\Pindrop\Logger\LoggerInterface;
@@ -19,7 +20,7 @@ use Throwable;
  *    DatabasePermissionGuard, so the db.api_tokens.full permission applies. Every query is
  *    additionally scoped to an owner id unless the caller passes null (super_admin only).
  *  - The authenticator (authenticate/purgeForUser) runs before any user is known, so it
- *    deliberately runs as system context via DatabaseService::withoutPermissions().
+ *    deliberately runs as system context via asSystem().
  */
 final class TokenManager
 {
@@ -39,16 +40,8 @@ final class TokenManager
     private const int LAST_USED_RESOLUTION_SECONDS = 60;
 
     private const array LIST_COLUMNS = [
-        'id',
-        'user_id',
-        'name',
-        'token_prefix',
-        'created_at',
-        'expires_at',
-        'last_used_at',
-        'last_used_ip',
-        'revoked_at',
-        'revoked_by',
+        'id', 'user_id', 'name', 'token_prefix', 'created_at',
+        'expires_at', 'last_used_at', 'last_used_ip', 'revoked_at', 'revoked_by',
     ];
 
     public function __construct(
@@ -208,25 +201,28 @@ final class TokenManager
         $hash = BearerToken::hash($token);
 
         try {
-            $row = $this->db->table(self::TABLE)
-                ->where('token_hash', '=', $hash)
-                ->first();
-            if ($row === null || !hash_equals((string) $row['token_hash'], $hash)) {
-                return null;
-            }
+            return $this->asSystem(function () use ($hash, $ip): ?array {
+                $row = $this->db->table(self::TABLE, self::PLUGIN)
+                    ->where('token_hash', '=', $hash)
+                    ->first();
 
-            if (self::statusOf($row) !== 'active') {
-                return null;
-            }
+                if ($row === null || !hash_equals((string) $row['token_hash'], $hash)) {
+                    return null;
+                }
 
-            $user = User::loadById((int) $row['user_id'], $this->db);
-            if ($user === null || $user->getDeletedAt() !== null || !$user->canLogin()) {
-                return null;
-            }
+                if (self::statusOf($row) !== 'active') {
+                    return null;
+                }
 
-            $this->touch($row, $ip);
+                $user = User::loadById((int) $row['user_id'], $this->db);
+                if ($user === null || $user->getDeletedAt() !== null || !$user->canLogin()) {
+                    return null;
+                }
 
-            return ['token' => $row, 'user' => $user];
+                $this->touch($row, $ip);
+
+                return ['token' => $row, 'user' => $user];
+            });
         } catch (Throwable $e) {
             $this->logger->error('API token authentication failed unexpectedly', [
                 'error' => $e->getMessage(),
@@ -238,12 +234,33 @@ final class TokenManager
     /** Remove every token of a user, e.g. after the user is deleted. */
     public function purgeForUser(int $userId): int
     {
-        return $this->db->withoutPermissions(
+        return $this->asSystem(
             fn(): int => $this->db->table(self::TABLE, self::PLUGIN)->where('user_id', '=', $userId)->delete()
         );
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Run a callable with the database permission guard bypassed.
+     *
+     * DatabaseService::withoutPermissions() cannot be used here: it detaches the guard, and
+     * DatabaseService::table() then refuses to build a query without one. The guard's own bypass
+     * flag does the same job while leaving the guard attached. Never nest calls to this method.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    private function asSystem(callable $callback): mixed
+    {
+        DatabasePermissionGuard::bypass(true);
+        try {
+            return $callback();
+        } finally {
+            DatabasePermissionGuard::bypass(false);
+        }
+    }
 
     /** @param array<string,mixed> $row */
     public static function statusOf(array $row): string

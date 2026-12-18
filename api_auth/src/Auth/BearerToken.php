@@ -63,7 +63,7 @@ final class BearerToken
         if (preg_match('/^Bearer[ \t]+(\S+)$/i', $header, $matches) !== 1) {
             return null;
         }
-        
+
         return $matches[1];
     }
 }
