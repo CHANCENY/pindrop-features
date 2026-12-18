@@ -15,7 +15,7 @@ class XvideosApiController extends ControllerBase
      * Only these roles may use the API. AuthMiddleware lets admin and super_admin through any
      * permission-protected route, so the role is enforced here as well.
      */
-    private const array ALLOWED_ROLES = ['developer', 'super_admin'];
+    private const array ALLOWED_ROLES = ['developer'];
 
     public function __construct(private XvideosApiService $apiService)
     {

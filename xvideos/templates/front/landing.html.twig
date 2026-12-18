@@ -1,0 +1,49 @@
+{% extends "@xvideos/front/base.html.twig" %}
+{% block content %}
+<section class="hero">
+  <h1>A fast, searchable video metadata API</h1>
+  <p class="lead">Search titles, tags, performers, categories and channels. JSON over HTTPS, simple bearer-token authentication and built-in pagination.</p>
+  <div class="cta">
+    {% if client %}
+      <a class="btn primary" href="{{ base }}/keys">Manage API keys</a>
+    {% else %}
+      <a class="btn primary" href="{{ base }}/register">Get an API key</a>
+      <a class="btn" href="{{ base }}/login">Sign in</a>
+    {% endif %}
+    <a class="btn" href="#endpoints">See the endpoints</a>
+  </div>
+</section>
+
+<p class="notice warn" style="margin-top:28px"><strong>Adults only.</strong> This service describes adult-oriented content. You must be 18 or older to create an account. The API returns metadata such as titles, links and thumbnails.</p>
+
+<h2>What you get</h2>
+<div class="grid">
+  <div class="card"><h3>Title search</h3><p class="muted">Find videos by any part of the title with <code>/search?q=</code>.</p></div>
+  <div class="card"><h3>Search by area</h3><p class="muted">Dedicated routes for tags, performers, categories and channels, so each search stays fast.</p></div>
+  <div class="card"><h3>Simple authentication</h3><p class="muted">Create keys in your dashboard, set an expiry, and revoke them instantly.</p></div>
+  <div class="card"><h3>Predictable JSON</h3><p class="muted">Every list returns <code>data</code> and <code>meta</code> with total, page and per-page counts.</p></div>
+</div>
+
+<h2>Start in four steps</h2>
+<ol class="steps">
+  <li><h3>Create an account</h3><span class="muted">Sign up with your email address.</span></li>
+  <li><h3>Verify your email</h3><span class="muted">Open the link we send you.</span></li>
+  <li><h3>Create an API key</h3><span class="muted">From the API keys page. Copy it once.</span></li>
+  <li><h3>Call the API</h3><span class="muted">Send your key as a bearer token.</span></li>
+</ol>
+
+<pre>curl -H "{{ api_header }}: 1" \
+     -H "Authorization: Bearer pdt_YOUR_KEY" \
+     "https://YOUR-HOST/api/xvideos/search?q=sunrise&amp;per_page=10"</pre>
+
+<h2 id="endpoints">Endpoints</h2>
+<p class="muted">All endpoints are <code>GET</code>, return JSON, and accept <code>page</code> and <code>per_page</code> (up to 100). Every request needs the <code>{{ api_header }}: 1</code> header and your key.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+  <tbody>
+  {% for e in endpoints %}
+    <tr><td><code>{{ e[0] }}</code></td><td><code>{{ e[1] }}</code></td><td>{{ e[2] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -6,4 +6,5 @@ website: 'https://pindrop.dev'
 license: MIT
 dependencies:
   - cron
+  - admin
   - api_auth

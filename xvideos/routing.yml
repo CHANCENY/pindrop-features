@@ -125,3 +125,82 @@ xvideos.api.search_channels:
     _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::searchChannels'
   requirements:
     _permission: ['can_access_xvideos_api']
+
+# ── Client portal (public website). Access rules are enforced in FrontController. ──
+
+xvideos.front.landing:
+  path: '/portal'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::landing'
+  requirements: {}
+
+xvideos.front.about:
+  path: '/portal/about'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::about'
+  requirements: {}
+
+xvideos.front.support:
+  path: '/portal/support'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::support'
+  requirements: {}
+
+xvideos.front.register:
+  path: '/portal/register'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::register'
+  requirements: {}
+
+xvideos.front.verify:
+  path: '/portal/verify/[token:string]'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::verify'
+  requirements: {}
+
+xvideos.front.login:
+  path: '/portal/login'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::login'
+  requirements: {}
+
+xvideos.front.logout:
+  path: '/portal/logout'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::logout'
+  requirements: {}
+
+xvideos.front.keys:
+  path: '/portal/keys'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keys'
+  requirements: {}
+
+xvideos.front.keys_create:
+  path: '/portal/keys/create'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keysCreate'
+  requirements: {}
+
+xvideos.front.keys_revoke:
+  path: '/portal/keys/revoke'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keysRevoke'
+  requirements: {}
+
+xvideos.front.keys_delete:
+  path: '/portal/keys/delete'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keysDelete'
+  requirements: {}

@@ -11,3 +11,9 @@ xvideos.api.service:
   class: Simp\Pindrop\Modules\xvideos\src\Service\XvideosApiService
   arguments:
     - "@database"
+
+xvideos.client_accounts:
+  class: Simp\Pindrop\Modules\xvideos\src\Service\ClientAccountService
+  arguments:
+    - "@database"
+    - "@logger"

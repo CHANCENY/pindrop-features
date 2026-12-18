@@ -1,7 +1,6 @@
 <?php
 
 use Simp\Pindrop\Modules\xvideos\src\Service\SpliterService;
-use Simp\Pindrop\Modules\xvideos\src\Service\ZipDownloader;
 
 return [
     'xvideos:split' => '__xvideosSplitCsv',
@@ -11,9 +10,7 @@ return [
             "",
             "xvideos:split :- input=xvideos.com-export-week.csv max-mb=5 output-dir=./parts"
         ]);
-
     },
-    'xvideos:export-download' => 'download_weekly_zip'
 ];
 
 function __xvideosSplitCsv(\CLIPrinter $printer, ...$values)
@@ -52,22 +49,4 @@ function __xvideosSplitCsv(\CLIPrinter $printer, ...$values)
             $printer->printLine($e->getMessage(), RED);
         }
     }
-}
-
-
-function download_weekly_zip(\CLIPrinter $printer, ...$values)
-{
-    $downloder = getAppContainer()->get(ZipDownloader::class);
-
-    $download_dir = "public://splitter/large";
-    $url = 'https://public-assets.xvideos-cdn.com/webmaster-tools/xvideos.com-export-week.csv.zip';
-
-    $printer->printLine("Downloading has started... $url", GREEN);
-    if ($downloder->downloadAndExtractZip($url, $download_dir)) {
-        $printer->printLine("Download completed.", YELLOW);
-        return 0;
-    }
-
-    $printer->printLine("Download not completed.", RED);
-
 }

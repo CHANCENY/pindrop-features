@@ -1,0 +1,11 @@
+{% extends "@xvideos/front/base.html.twig" %}
+{% block content %}
+<div class="narrow">
+  <h1>Check your email</h1>
+  <div class="card">
+    <p>If that address can be registered, we have sent a verification link to it. Open the link to activate your account, then sign in.</p>
+    <p class="muted small">Nothing in your inbox after a few minutes? Check your spam folder, or fill in the sign-up form again with the same address and we will send a fresh link.</p>
+    <a class="btn primary" href="{{ base }}/login?message=registered">Go to sign in</a>
+  </div>
+</div>
+{% endblock %}
