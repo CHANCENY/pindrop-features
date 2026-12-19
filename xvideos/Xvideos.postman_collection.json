@@ -1,0 +1,506 @@
+{
+	"info": {
+		"_postman_id": "a1d28f22-513e-4da3-a52c-f8ac07f34709",
+		"name": "Xvideos",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "22817208"
+	},
+	"item": [
+		{
+			"name": "List videos",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/videos?page=6&per_page=25",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"videos"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "6"
+						},
+						{
+							"key": "per_page",
+							"value": "25"
+						}
+					]
+				},
+				"description": "## Endpoint Description\n\nThis endpoint retrieves a paginated list of videos from the specified resource. It allows users to specify the page number and the number of videos per page to control the volume of data returned.\n\n### Request Parameters\n\n- **page** (integer): The page number to retrieve. This parameter is used for pagination.\n    \n- **per_page** (integer): The number of videos to return per page. This controls how many items are included in the response.\n    \n\n### Response Format\n\nThe response is returned in JSON format and includes the following structure:\n\n- **data** (array): An array of video objects, where each object contains:\n    \n    - **id** (string): The unique identifier for the video.\n        \n    - **videoId** (string): The identifier used for the video.\n        \n    - **url** (string): The URL of the video.\n        \n    - **title** (string): The title of the video.\n        \n    - **durationSeconds** (integer): The duration of the video in seconds.\n        \n    - **thumbnailUrl** (string): The URL of the video's thumbnail image.\n        \n    - **embedHtml** (string): HTML code to embed the video.\n        \n    - **tags** (array): An array of tags associated with the video.\n        \n    - **performers** (array): An array of performers featured in the video.\n        \n    - **category** (string): The category under which the video is classified.\n        \n    - **quality** (string): The quality of the video (e.g., HD, SD).\n        \n    - **channel** (string): The channel associated with the video.\n        \n    - **date** (string): The date when the video was uploaded.\n        \n    - **previewThumbnailUrl** (string): The URL of the preview thumbnail.\n        \n    - **exportValue** (integer): A value representing the export status of the video.\n        \n- **meta** (object): Contains metadata about the pagination:\n    \n    - **total** (integer): The total number of videos available.\n        \n    - **per_page** (integer): The number of videos per page as requested.\n        \n    - **current_page** (integer): The current page number of the results.\n        \n    - **last_page** (integer): The last available page number.\n        \n\n### Notes\n\n- The response will return an empty array if no videos are available for the specified page and per_page parameters.\n    \n- Ensure to handle pagination properly to retrieve all available videos."
+			},
+			"response": []
+		},
+		{
+			"name": "Search By title",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/search?q=cute big ass girl gets fucked hard by bbc -amateur couple- nysdel",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"search"
+					],
+					"query": [
+						{
+							"key": "q",
+							"value": "cute big ass girl gets fucked hard by bbc -amateur couple- nysdel"
+						}
+					]
+				},
+				"description": "## Endpoint Description\n\nThis endpoint allows users to perform a search query on the Xvideos platform. The search is executed by sending an HTTP GET request with a query parameter that specifies the search terms.\n\n### Request Format\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/search`\n    \n- **Query Parameter**:\n    \n    - `q` (string): The search term(s) for which to retrieve video results.\n        \n\n### Response Format\n\nThe response will contain a structured format that includes the search results relevant to the provided query. The exact structure of the response may vary based on the search terms and the available content.\n\n### Example\n\nTo search for videos related to \"cute big ass girl gets fucked hard by bbc -amateur couple- nysdel\", the request would look like:\n\n```\nGET {{BASE_URL}}/api/xvideos/search?q=cute big ass girl gets fucked hard by bbc -amateur couple- nysdel\n\n ```\n\nThe response will include details of the videos that match the search criteria."
+			},
+			"response": []
+		},
+		{
+			"name": "Tags",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/tags",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"tags"
+					]
+				},
+				"description": "### API Endpoint: Get Tags\n\nThis endpoint retrieves a list of tags from the Xvideos API. It allows users to access the available tags that can be utilized for categorizing or filtering content.\n\n#### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/tags`\n    \n\n#### Response\n\n- **Status Code**: 200\n    \n- **Content-Type**: application/json\n    \n- { \"data\": \\[ { \"id\": 0, \"name\": \"\" } \\], \"meta\": { \"total\": 0, \"per_page\": 0, \"current_page\": 0, \"last_page\": 0 } }\n    \n\n#### Response Parameters\n\n- **data**: An array containing tag objects.\n    \n    - **id**: The unique identifier for the tag (integer).\n        \n    - **name**: The name of the tag (string).\n        \n- **meta**: Metadata about the response.\n    \n    - **total**: Total number of tags available (integer).\n        \n    - **per_page**: Number of tags returned per page (integer).\n        \n    - **current_page**: The current page number of the results (integer).\n        \n    - **last_page**: The last page number of the results (integer).\n        \n\n#### Notes\n\n- The `data` array may be empty if no tags are available.\n    \n- The `meta` object provides pagination information, which is useful for navigating through large sets of tags if applicable."
+			},
+			"response": []
+		},
+		{
+			"name": "Performers",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/performers",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"performers"
+					]
+				},
+				"description": "## API Endpoint: Get Performers\n\n### Request Method\n\n`GET`\n\n### Endpoint\n\n`{{BASE_URL}}/api/xvideos/performers`\n\n### Description\n\nThis endpoint retrieves a list of performers from the Xvideos API. It does not require any request parameters and is designed to return information about the performers available in the database.\n\n### Expected Response Format\n\nOn a successful request, the API will respond with a status code of `200` and a JSON object containing the following structure:\n\n- **data**: An array of performer objects, each containing:\n    \n    - **id**: The unique identifier for the performer (integer).\n        \n    - **name**: The name of the performer (string).\n        \n- **meta**: An object providing pagination information, which includes:\n    \n    - **total**: The total number of performers available (integer).\n        \n    - **per_page**: The number of performers returned per page (integer).\n        \n    - **current_page**: The current page number (integer).\n        \n    - **last_page**: The last page number available (integer).\n        \n\n### Example Response\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": 0,\n      \"name\": \"\"\n    }\n  ],\n  \"meta\": {\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\nThis response indicates the structure of the data returned, including pagination details."
+			},
+			"response": []
+		},
+		{
+			"name": "Categories",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/categories",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"categories"
+					]
+				},
+				"description": "### API Endpoint: Get Video Categories\n\nThis endpoint retrieves a list of video categories available in the system. It is useful for applications that need to display or filter content based on specific categories.\n\n#### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/categories`\n    \n\n#### Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n\n##### Response Structure\n\nThe response will contain a JSON object with the following structure:\n\n- **data**: An array of category objects.\n    \n    - **id**: A unique identifier for the category (integer).\n        \n    - **name**: The name of the category (string).\n        \n- **meta**: An object containing pagination information.\n    \n    - **total**: Total number of categories available (integer).\n        \n    - **per_page**: Number of categories returned per page (integer).\n        \n    - **current_page**: The current page number of the results (integer).\n        \n    - **last_page**: The last page number available (integer).\n        \n\n#### Example Response\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": 0,\n      \"name\": \"\"\n    }\n  ],\n  \"meta\": {\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\nThis endpoint does not require any input parameters and is designed to provide a straightforward way to access the available video categories."
+			},
+			"response": []
+		},
+		{
+			"name": "Channels",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/channels",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"channels"
+					]
+				},
+				"description": "### Get Channels\n\nThis endpoint retrieves a list of channels from the specified API.\n\n#### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/channels`\n    \n\n#### Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n- **Response Body**:\n    \n    - `data`: An array containing channel objects. Each object includes:\n        \n        - `id`: The unique identifier for the channel.\n            \n        - `name`: The name of the channel (currently empty in the response).\n            \n    - `meta`: An object containing pagination information:\n        \n        - `total`: Total number of channels available.\n            \n        - `per_page`: Number of channels per page (currently 0).\n            \n        - `current_page`: The current page number (currently 0).\n            \n        - `last_page`: The last page number (currently 0).\n            \n\nThis endpoint is useful for fetching channel information, including pagination details for navigation through multiple pages of results."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by Tag",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/tags/{{TAG_NAME}}/videos",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"tags",
+						"{{TAG_NAME}}",
+						"videos"
+					]
+				},
+				"description": "## Endpoint Description\n\nThis endpoint retrieves a list of videos associated with a specific tag from the video platform.\n\n### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/tags/{{TAG_NAME}}/videos`\n    \n- **Path Parameter**:\n    \n    - `TAG_NAME`: The name of the tag for which videos are being requested. This parameter is required and should be URL-encoded if it contains special characters.\n        \n\n### Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n\n#### Response Structure\n\nThe response contains a JSON object with two main properties: `data` and `meta`.\n\n1. **data**: An array of video objects, each containing the following fields:\n    \n    - `id`: Unique identifier for the video.\n        \n    - `videoId`: Identifier specific to the video platform.\n        \n    - `url`: Direct URL to the video.\n        \n    - `title`: Title of the video.\n        \n    - `durationSeconds`: Duration of the video in seconds.\n        \n    - `thumbnailUrl`: URL of the video's thumbnail image.\n        \n    - `embedHtml`: HTML code for embedding the video.\n        \n    - `tags`: An array of tags associated with the video.\n        \n    - `performers`: An array of performers featured in the video.\n        \n    - `category`: Category under which the video is classified.\n        \n    - `quality`: Quality of the video (e.g., HD, SD).\n        \n    - `channel`: Channel name or identifier where the video is published.\n        \n    - `date`: Date when the video was published.\n        \n    - `previewThumbnailUrl`: URL for the preview thumbnail of the video.\n        \n    - `exportValue`: A numerical value representing the export value of the video.\n        \n2. **meta**: An object containing metadata about the request:\n    \n    - `name`: Name of the tag.\n        \n    - `total`: Total number of videos available for the specified tag.\n        \n    - `per_page`: Number of videos returned per page.\n        \n    - `current_page`: Current page number of the results.\n        \n    - `last_page`: Total number of pages available.\n        \n\n### Example Response\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": \"\",\n      \"videoId\": \"\",\n      \"url\": \"\",\n      \"title\": \"\",\n      \"durationSeconds\": 0,\n      \"thumbnailUrl\": \"\",\n      \"embedHtml\": \"\",\n      \"tags\": [\"\"],\n      \"performers\": [],\n      \"category\": \"\",\n      \"quality\": \"\",\n      \"channel\": \"\",\n      \"date\": \"\",\n      \"previewThumbnailUrl\": \"\",\n      \"exportValue\": 0\n    }\n  ],\n  \"meta\": {\n    \"name\": \"\",\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\nThis endpoint is useful for retrieving video content based on user-defined tags, allowing for easy access to relevant video material."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by performer",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/performers/{{PERMORMER_NAME}}/videos",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"performers",
+						"{{PERMORMER_NAME}}",
+						"videos"
+					]
+				},
+				"description": "### Endpoint Description\n\nThis endpoint retrieves a list of videos associated with a specific performer. By making a GET request to `{{BASE_URL}}/api/xvideos/performers/{{PERFORMER_NAME}}/videos`, users can access detailed information about the videos featuring the specified performer.\n\n### Request Format\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/performers/{{PERFORMER_NAME}}/videos`\n    \n- **Path Parameter**:\n    \n    - `PERFORMER_NAME` (string): The name of the performer whose videos you want to retrieve.\n        \n\n### Response Structure\n\nOn a successful request (HTTP Status 200), the response will be in JSON format and will contain the following structure:\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": \"\",\n      \"videoId\": \"\",\n      \"url\": \"\",\n      \"title\": \"\",\n      \"durationSeconds\": 0,\n      \"thumbnailUrl\": \"\",\n      \"embedHtml\": \"\",\n      \"tags\": [\"\"],\n      \"performers\": [\"\"],\n      \"category\": \"\",\n      \"quality\": \"\",\n      \"channel\": \"\",\n      \"date\": \"\",\n      \"previewThumbnailUrl\": null,\n      \"exportValue\": 0\n    }\n  ],\n  \"meta\": {\n    \"name\": \"\",\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\n#### Response Fields\n\n- **data**: An array containing video objects, each with the following fields:\n    \n    - `id`: Unique identifier for the video.\n        \n    - `videoId`: Identifier specific to the video.\n        \n    - `url`: Direct link to the video.\n        \n    - `title`: Title of the video.\n        \n    - `durationSeconds`: Duration of the video in seconds.\n        \n    - `thumbnailUrl`: URL of the video's thumbnail image.\n        \n    - `embedHtml`: HTML code to embed the video.\n        \n    - `tags`: An array of tags associated with the video.\n        \n    - `performers`: An array of performers featured in the video.\n        \n    - `category`: Category under which the video is classified.\n        \n    - `quality`: Quality of the video (e.g., HD, SD).\n        \n    - `channel`: Channel associated with the video.\n        \n    - `date`: Date when the video was published.\n        \n    - `previewThumbnailUrl`: URL for a preview thumbnail image.\n        \n    - `exportValue`: A numerical value representing the export value of the video.\n        \n- **meta**: Metadata about the response, including:\n    \n    - `name`: Name of the performer.\n        \n    - `total`: Total number of videos retrieved.\n        \n    - `per_page`: Number of videos per page.\n        \n    - `current_page`: Current page number of the results.\n        \n    - `last_page`: Last page number of the results.\n        \n\nThis endpoint is useful for applications that require video data related to specific performers, enabling users to explore and interact with video content effectively."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by Category",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/categories/{{CATEGORY}}/videos",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"categories",
+						"{{CATEGORY}}",
+						"videos"
+					]
+				},
+				"description": "### Retrieve Videos by Category\n\nThis endpoint allows you to fetch a list of videos associated with a specific category from the Xvideos platform.\n\n#### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/categories/{{CATEGORY}}/videos`\n    \n- **Path Parameters**:\n    \n    - `CATEGORY` (string): The category for which you want to retrieve videos. This parameter should be replaced with the desired category name.\n        \n\n#### Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n\nThe response will contain a JSON object with the following structure:\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": \"string\",\n      \"videoId\": \"string\",\n      \"url\": \"string\",\n      \"title\": \"string\",\n      \"durationSeconds\": 0,\n      \"thumbnailUrl\": \"string\",\n      \"embedHtml\": \"string\",\n      \"tags\": [\"string\"],\n      \"performers\": [\"string\"],\n      \"category\": \"string\",\n      \"quality\": \"string\",\n      \"channel\": \"string\",\n      \"date\": \"string\",\n      \"previewThumbnailUrl\": \"string\",\n      \"exportValue\": 0\n    }\n  ],\n  \"meta\": {\n    \"name\": \"string\",\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\n- **Response Fields**:\n    \n    - `data`: An array of video objects, each containing details such as:\n        \n        - `id`: Unique identifier for the video.\n            \n        - `videoId`: Identifier used for the video on the platform.\n            \n        - `url`: Direct link to the video.\n            \n        - `title`: Title of the video.\n            \n        - `durationSeconds`: Duration of the video in seconds.\n            \n        - `thumbnailUrl`: URL for the video's thumbnail image.\n            \n        - `embedHtml`: HTML code for embedding the video.\n            \n        - `tags`: Array of tags associated with the video.\n            \n        - `performers`: Array of performers featured in the video.\n            \n        - `category`: The category of the video.\n            \n        - `quality`: Quality of the video (e.g., HD, SD).\n            \n        - `channel`: Channel associated with the video.\n            \n        - `date`: Date when the video was uploaded.\n            \n        - `previewThumbnailUrl`: URL for the preview thumbnail image.\n            \n        - `exportValue`: Value for exporting the video.\n            \n    - `meta`: Metadata about the response, including:\n        \n        - `name`: Name of the category.\n            \n        - `total`: Total number of videos available in the category.\n            \n        - `per_page`: Number of videos returned per page.\n            \n        - `current_page`: Current page number of the results.\n            \n        - `last_page`: Total number of pages available.\n            \n\n#### Notes\n\n- Ensure that the `CATEGORY` parameter is valid to retrieve the corresponding videos.\n    \n- The response may contain an empty data array if there are no videos available for the specified category."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by Channel",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/channels/{{CHANNEL}}/videos",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"channels",
+						"{{CHANNEL}}",
+						"videos"
+					]
+				},
+				"description": "### Get Videos from Channel\n\nThis endpoint retrieves a list of videos associated with a specific channel.\n\n- **Method**: `GET`\n    \n- **Endpoint**: `{{BASE_URL}}/api/xvideos/channels/{{CHANNEL}}/videos`\n    \n\n#### Parameters\n\n- **CHANNEL**: The unique identifier for the channel whose videos you want to retrieve. This parameter should be included in the URL path.\n    \n\n#### Response Format\n\nOn a successful request, the API responds with a `200 OK` status and a JSON object containing two main properties: `data` and `meta`.\n\n- **data**: An array of video objects, each containing the following fields:\n    \n    - `id`: Unique identifier for the video.\n        \n    - `videoId`: The ID of the video.\n        \n    - `url`: The URL to access the video.\n        \n    - `title`: The title of the video.\n        \n    - `durationSeconds`: The duration of the video in seconds.\n        \n    - `thumbnailUrl`: URL of the video's thumbnail image.\n        \n    - `embedHtml`: HTML code for embedding the video.\n        \n    - `tags`: An array of tags associated with the video.\n        \n    - `performers`: An array of performers featured in the video.\n        \n    - `category`: The category of the video.\n        \n    - `quality`: The quality of the video.\n        \n    - `channel`: The channel associated with the video.\n        \n    - `date`: The date the video was published.\n        \n    - `previewThumbnailUrl`: URL for a preview thumbnail image (can be null).\n        \n    - `exportValue`: A numerical value related to the video's export status.\n        \n- **meta**: An object containing metadata about the response:\n    \n    - `name`: The name of the channel.\n        \n    - `total`: Total number of videos available.\n        \n    - `per_page`: Number of videos returned per page.\n        \n    - `current_page`: The current page number.\n        \n    - `last_page`: The last page number available.\n        \n\nThis endpoint is useful for fetching video content from a specific channel, allowing users to access detailed information about each video."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by Tags",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/search/tags?q[]=-ass&q[]=-cumshot&q[]=-deep-throat",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"search",
+						"tags"
+					],
+					"query": [
+						{
+							"key": "q[]",
+							"value": "-ass"
+						},
+						{
+							"key": "q[]",
+							"value": "-cumshot"
+						},
+						{
+							"key": "q[]",
+							"value": "-deep-throat"
+						}
+					]
+				},
+				"description": "## Endpoint Description\n\nThis endpoint allows users to perform a search for video tags on the platform. The search is executed using a query parameter that specifies the tags to be excluded from the results.\n\n### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/search/tags`\n    \n\n#### Query Parameters\n\n- `q[]`: An array of strings representing the tags to be excluded from the search results. Multiple tags can be specified by repeating this parameter.\n    \n\n### Response\n\nThe response is returned in JSON format and contains two main sections: `data` and `meta`.\n\n#### Response Structure\n\n- **data**: An array of objects representing the search results.\n    \n    - `id`: (string) The unique identifier for the video.\n        \n    - `videoId`: (string) The ID of the video.\n        \n    - `url`: (string) The URL to access the video.\n        \n    - `title`: (string) The title of the video.\n        \n    - `durationSeconds`: (integer) The duration of the video in seconds.\n        \n    - `thumbnailUrl`: (string) The URL of the video's thumbnail image.\n        \n    - `embedHtml`: (string) HTML code to embed the video.\n        \n    - `tags`: (array of strings) The tags associated with the video.\n        \n    - `performers`: (array of strings) The performers featured in the video.\n        \n    - `category`: (string) The category of the video.\n        \n    - `quality`: (string) The quality of the video (e.g., HD, SD).\n        \n    - `channel`: (string) The channel associated with the video.\n        \n    - `date`: (string) The date the video was published.\n        \n    - `previewThumbnailUrl`: (string) The URL for a preview thumbnail.\n        \n    - `exportValue`: (integer) A value representing the export status of the video.\n        \n- **meta**: An object containing metadata about the search.\n    \n    - `query`: (array of strings) The search query used for the request.\n        \n    - `area`: (string) The geographical area of the search (if applicable).\n        \n    - `total`: (integer) The total number of results found.\n        \n    - `per_page`: (integer) The number of results per page.\n        \n    - `current_page`: (integer) The current page number of the results.\n        \n    - `last_page`: (integer) The last page number of the results.\n        \n\n### Important Headers\n\nEnsure to include the appropriate headers for the request, such as:\n\n- `Content-Type: application/json`\n    \n\nThis endpoint is designed to facilitate efficient searching while allowing users to filter out unwanted content based on specified tags."
+			},
+			"response": []
+		},
+		{
+			"name": "Search By Performers",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/search/performers?q[]=Yander&q[]=Lily Starfire",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"search",
+						"performers"
+					],
+					"query": [
+						{
+							"key": "q[]",
+							"value": "Yander"
+						},
+						{
+							"key": "q[]",
+							"value": "Lily Starfire"
+						}
+					]
+				},
+				"description": "## API Endpoint: Search Performers\n\nThis endpoint allows users to search for performers based on specified query parameters. It returns a list of performers that match the search criteria provided in the request.\n\n### Request\n\n- **Method**: GET\n    \n- **URL**: `{{BASE_URL}}/api/xvideos/search/performers`\n    \n\n#### Query Parameters\n\n- `q[]`: An array of search terms (string) used to filter the performers. Multiple search terms can be included to refine the search results.\n    \n\n**Example Request**:\n\n```\nGET {{BASE_URL}}/api/xvideos/search/performers?q[]=Yander&q[]=Lily Starfire\n\n ```\n\n### Response\n\nUpon a successful request, the API will return a JSON response with the following structure:\n\n- **Status Code**: 200\n    \n- **Content-Type**: application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": \"\",\n      \"videoId\": \"\",\n      \"url\": \"\",\n      \"title\": \"\",\n      \"durationSeconds\": 0,\n      \"thumbnailUrl\": \"\",\n      \"embedHtml\": \"\",\n      \"tags\": [\"\"],\n      \"performers\": [\"\"],\n      \"category\": \"\",\n      \"quality\": \"\",\n      \"channel\": \"\",\n      \"date\": \"\",\n      \"previewThumbnailUrl\": \"\",\n      \"exportValue\": 0\n    }\n  ],\n  \"meta\": {\n    \"query\": [\"\"],\n    \"area\": \"\",\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\n#### Response Fields\n\n- **data**: An array of performer objects that match the search criteria.\n    \n    - **id**: Unique identifier for the performer.\n        \n    - **videoId**: Identifier for the associated video.\n        \n    - **url**: URL to the performer's profile or content.\n        \n    - **title**: Title of the content associated with the performer.\n        \n    - **durationSeconds**: Duration of the video in seconds.\n        \n    - **thumbnailUrl**: URL for the thumbnail image of the video.\n        \n    - **embedHtml**: HTML code to embed the video.\n        \n    - **tags**: An array of tags associated with the video.\n        \n    - **performers**: An array of performers featured in the video.\n        \n    - **category**: Category of the video content.\n        \n    - **quality**: Quality of the video.\n        \n    - **channel**: Channel name associated with the performer.\n        \n    - **date**: Date when the content was published.\n        \n    - **previewThumbnailUrl**: URL for the preview thumbnail.\n        \n    - **exportValue**: Export value associated with the content.\n        \n- **meta**: Metadata about the search query.\n    \n    - **query**: The search terms used in the request.\n        \n    - **area**: Geographic area related to the search (if applicable).\n        \n    - **total**: Total number of performers found.\n        \n    - **per_page**: Number of results per page.\n        \n    - **current_page**: Current page number of the results.\n        \n    - **last_page**: Total number of pages available.\n        \n\n### Important Headers\n\nEnsure to include the appropriate headers in your request, such as:\n\n- `Content-Type`: `application/json`\n    \n- `Accept`: `application/json`\n    \n\nThis endpoint is useful for retrieving performer details based on user-defined search criteria, facilitating content discovery for users."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by Categories",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/search/categories?q[]=black&q[]=Arab",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"search",
+						"categories"
+					],
+					"query": [
+						{
+							"key": "q[]",
+							"value": "black"
+						},
+						{
+							"key": "q[]",
+							"value": "Arab"
+						}
+					]
+				},
+				"description": "## API Endpoint: Search Categories\n\n### Method\n\n`GET`\n\n### Endpoint\n\n`{{BASE_URL}}/api/xvideos/search/categories`\n\n### Description\n\nThis endpoint allows users to search for video categories based on specified query parameters. The search can be refined by providing multiple query terms.\n\n### Query Parameters\n\n- `q[]`: An array of search terms to filter the categories. In this example, the terms \"black\" and \"Arab\" are used.\n    \n\n### Expected Response\n\nOn a successful request, the API returns a `200 OK` status with a JSON response containing the following structure:\n\n- **data**: An array of objects, each representing a video category. Each object includes:\n    \n    - `id`: Unique identifier for the category.\n        \n    - `videoId`: Identifier for the associated video.\n        \n    - `url`: URL of the video.\n        \n    - `title`: Title of the video.\n        \n    - `durationSeconds`: Duration of the video in seconds.\n        \n    - `thumbnailUrl`: URL of the video's thumbnail image.\n        \n    - `embedHtml`: HTML code to embed the video.\n        \n    - `tags`: An array of tags associated with the video.\n        \n    - `performers`: An array of performers featured in the video.\n        \n    - `category`: The category of the video.\n        \n    - `quality`: Quality of the video.\n        \n    - `channel`: The channel associated with the video.\n        \n    - `date`: The date the video was published.\n        \n    - `previewThumbnailUrl`: URL of the preview thumbnail.\n        \n    - `exportValue`: A numerical value representing the export status.\n        \n- **meta**: An object containing metadata about the query, including:\n    \n    - `query`: The original search terms used.\n        \n    - `area`: The area of the search (if applicable).\n        \n    - `total`: Total number of results found.\n        \n    - `per_page`: Number of results returned per page.\n        \n    - `current_page`: The current page number of results.\n        \n    - `last_page`: The last page number of results.\n        \n\nThis structure allows clients to easily navigate through the search results and understand the context of each video category returned."
+			},
+			"response": []
+		},
+		{
+			"name": "Search by Channels",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "{{PINDROP_HEADER}}",
+						"value": "1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/xvideos/search/channels?q[]=Nysdel&q[]=Free Black Porn",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"xvideos",
+						"search",
+						"channels"
+					],
+					"query": [
+						{
+							"key": "q[]",
+							"value": "Nysdel"
+						},
+						{
+							"key": "q[]",
+							"value": "Free Black Porn"
+						}
+					]
+				},
+				"description": "### API Endpoint: Search Channels\n\nThis endpoint allows users to search for channels based on specified query parameters. It returns a list of channels that match the search criteria, along with relevant metadata.\n\n#### Request\n\n- **Method:** GET\n    \n- **Endpoint:** `{{BASE_URL}}/api/xvideos/search/channels`\n    \n- **Query Parameters:**\n    \n    - `q[]` (string, required): An array of search terms. Multiple search terms can be included to refine the search results. In this example, the search terms are \"Nysdel\" and \"Free Black Porn\".\n        \n\n#### Response\n\n- **Status Code:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\nThe response contains a JSON object with the following structure:\n\n``` json\n{\n  \"data\": [\n    {\n      \"id\": \"\",\n      \"videoId\": \"\",\n      \"url\": \"\",\n      \"title\": \"\",\n      \"durationSeconds\": 0,\n      \"thumbnailUrl\": \"\",\n      \"embedHtml\": \"\",\n      \"tags\": [\"\"],\n      \"performers\": [\"\"],\n      \"category\": \"\",\n      \"quality\": \"\",\n      \"channel\": \"\",\n      \"date\": \"\",\n      \"previewThumbnailUrl\": null,\n      \"exportValue\": 0\n    }\n  ],\n  \"meta\": {\n    \"query\": [\"\"],\n    \"area\": \"\",\n    \"total\": 0,\n    \"per_page\": 0,\n    \"current_page\": 0,\n    \"last_page\": 0\n  }\n}\n\n ```\n\n- **Response Fields:**\n    \n    - `data`: An array of channel objects that match the search criteria.\n        \n        - `id`: Unique identifier for the channel.\n            \n        - `videoId`: Identifier for a related video.\n            \n        - `url`: URL of the channel.\n            \n        - `title`: Title of the channel.\n            \n        - `durationSeconds`: Duration of the video in seconds.\n            \n        - `thumbnailUrl`: URL for the channel's thumbnail image.\n            \n        - `embedHtml`: HTML code for embedding the channel.\n            \n        - `tags`: List of tags associated with the channel.\n            \n        - `performers`: List of performers featured in the channel.\n            \n        - `category`: Category of the channel.\n            \n        - `quality`: Quality of the content.\n            \n        - `channel`: Name of the channel.\n            \n        - `date`: Date associated with the channel.\n            \n        - `previewThumbnailUrl`: URL for a preview thumbnail image.\n            \n        - `exportValue`: Value used for exporting the channel data.\n            \n    - `meta`: Metadata about the search query.\n        \n        - `query`: The search terms used in the request.\n            \n        - `area`: Geographic area related to the search.\n            \n        - `total`: Total number of channels found.\n            \n        - `per_page`: Number of channels returned per page.\n            \n        - `current_page`: The current page number of results.\n            \n        - `last_page`: The last page number of results.\n            \n\nThis endpoint is useful for retrieving channel information based on specific search terms, enabling users to discover content that matches their interests."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "pdt_CgttvZQg4LriJRW_Ze66UG7oV_MQ2gpAdwFJPj1EnAE",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "PINDROP_HEADER",
+			"value": ""
+		},
+		{
+			"key": "BASE_URL",
+			"value": ""
+		},
+		{
+			"key": "TAG_NAME",
+			"value": ""
+		},
+		{
+			"key": "PERMORMER_NAME",
+			"value": ""
+		},
+		{
+			"key": "CATEGORY",
+			"value": ""
+		},
+		{
+			"key": "CHANNEL",
+			"value": ""
+		}
+	]
+}
