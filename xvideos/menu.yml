@@ -6,3 +6,9 @@ groups:
       icon: fa fa-file-csv
       weight: 30
       roles: [admin, super_admin]
+    xvideos.listing_cache:
+      title: Xvideos Listing Cache
+      route: xvideos.listing_cache
+      icon: fa fa-bolt
+      weight: 31
+      roles: [admin, super_admin]

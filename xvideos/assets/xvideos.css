@@ -1,0 +1,109 @@
+.lc h1 {
+    margin: 0 0 .25rem;
+}
+
+.lc-sub {
+    margin: 0 0 1.25rem;
+    opacity: .7;
+}
+
+.lc-alert {
+    padding: .75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    border: 1px solid #2e7d32;
+    background: rgba(46, 125, 50, .12);
+}
+
+.lc-card {
+    border: 1px solid rgba(128, 128, 128, .35);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.lc-card h2 {
+    margin: 0 0 .75rem;
+    font-size: 1.05rem;
+}
+
+.lc-help {
+    margin: .75rem 0 0;
+    font-size: .875rem;
+    opacity: .75;
+    line-height: 1.5;
+}
+
+.lc-help code {
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    background: rgba(128, 128, 128, .15);
+}
+
+.lc-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(128, 128, 128, .35);
+    border-radius: 6px;
+}
+
+.lc-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.lc-table th,
+.lc-table td {
+    padding: .6rem .75rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(128, 128, 128, .25);
+}
+
+.lc-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.lc-table th {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .7;
+    white-space: nowrap;
+}
+
+.lc-table form {
+    margin: 0;
+}
+
+.lc-btn {
+    display: inline-block;
+    padding: .35rem .75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(128, 128, 128, .6);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .9rem;
+    cursor: pointer;
+}
+
+.lc-btn:hover {
+    background: rgba(128, 128, 128, .15);
+}
+
+.lc-btn-danger {
+    border-color: #c62828;
+    color: #c62828;
+}
+
+.lc-btn-danger:hover {
+    background: rgba(198, 40, 40, .12);
+}
+
+.lc-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    border: 1px dashed rgba(128, 128, 128, .5);
+    border-radius: 6px;
+    opacity: .75;
+}

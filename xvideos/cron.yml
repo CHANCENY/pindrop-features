@@ -5,3 +5,7 @@ xvideos.csv_split:
 xvideos.csv_import:
   class: Simp\Pindrop\Modules\xvideos\src\Plugin\CronDefinition\XvideosImportDefinition
   status: true
+
+xvideos.listing_cache_warm:
+  class: Simp\Pindrop\Modules\xvideos\src\Plugin\CronDefinition\ListingCacheWarmDefinition
+  status: true

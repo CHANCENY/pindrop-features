@@ -47,7 +47,7 @@ class XvideosApiController extends ControllerBase
             return $denied;
         }
 
-        $videoId = trim((string) ($options['video_id'] ?? ''));
+        $videoId = trim((string) ($request->query->all()['video_id'] ?? $options['video_id'] ?? ''));
         if ($videoId === '') {
             return new JsonResponse(['error' => 'A video ID is required.'], 400);
         }
@@ -147,8 +147,8 @@ class XvideosApiController extends ControllerBase
         if (($denied = $this->denyUnlessDeveloper()) !== null) {
             return $denied;
         }
-
-        return $this->videosByTaxonomy($request, $options, 'tags');
+        
+        return $this->videosByTaxonomy($request, 'tags');
     }
 
     public function videosByPerformer(Request $request, string $route_name, array $options): JsonResponse
@@ -157,7 +157,7 @@ class XvideosApiController extends ControllerBase
             return $denied;
         }
 
-        return $this->videosByTaxonomy($request, $options, 'performers');
+        return $this->videosByTaxonomy($request, 'performers');
     }
 
     public function videosByCategory(Request $request, string $route_name, array $options): JsonResponse
@@ -166,7 +166,7 @@ class XvideosApiController extends ControllerBase
             return $denied;
         }
 
-        return $this->videosByTaxonomy($request, $options, 'categories');
+        return $this->videosByTaxonomy($request, 'categories');
     }
 
     public function videosByChannel(Request $request, string $route_name, array $options): JsonResponse
@@ -175,7 +175,7 @@ class XvideosApiController extends ControllerBase
             return $denied;
         }
 
-        return $this->videosByTaxonomy($request, $options, 'channels');
+        return $this->videosByTaxonomy($request, 'channels');
     }
 
     /** Returns a 403 response unless the current user has an allowed role. */
@@ -198,22 +198,49 @@ class XvideosApiController extends ControllerBase
     private function searchVideos(Request $request, ?string $area): JsonResponse
     {
         // all() instead of get(): get() throws BadRequestException for ?q[]=x, all() lets us answer 400.
-        $query = $request->query->all()['q'] ?? null;
-        if (!is_string($query) || trim($query) === '') {
-            return new JsonResponse(['error' => 'A non-empty q query parameter is required.'], 400);
-        }
-        if (mb_strlen(trim($query)) > XvideosApiService::MAX_QUERY_LENGTH) {
-            return new JsonResponse([
-                'error' => sprintf('q cannot be longer than %d characters.', XvideosApiService::MAX_QUERY_LENGTH),
-            ], 400);
+        $rawQuery = $request->query->all()['q'] ?? null;
+
+        if ($area === null) {
+            if (!is_string($rawQuery) || trim($rawQuery) === '') {
+                return new JsonResponse(['error' => 'A non-empty q query parameter is required.'], 400);
+            }
+            if (mb_strlen(trim($rawQuery)) > XvideosApiService::MAX_QUERY_LENGTH) {
+                return new JsonResponse([
+                    'error' => sprintf('q cannot be longer than %d characters.', XvideosApiService::MAX_QUERY_LENGTH),
+                ], 400);
+            }
+            $query = trim($rawQuery);
+        } else {
+            $values = [];
+            if (is_string($rawQuery)) {
+                $values = [$rawQuery];
+            } elseif (is_array($rawQuery)) {
+                $values = $rawQuery;
+            }
+
+            $values = array_values(array_filter(array_map(
+                static fn(mixed $value): string => is_string($value) ? trim($value) : '',
+                $values
+            ), static fn(string $value): bool => $value !== ''));
+
+            if ($values === []) {
+                return new JsonResponse(['error' => 'A non-empty q query parameter is required.'], 400);
+            }
+            foreach ($values as $value) {
+                if (mb_strlen($value) > XvideosApiService::MAX_QUERY_LENGTH) {
+                    return new JsonResponse([
+                        'error' => sprintf('q cannot be longer than %d characters.', XvideosApiService::MAX_QUERY_LENGTH),
+                    ], 400);
+                }
+            }
+
+            $query = count($values) === 1 ? $values[0] : $values;
         }
 
         $pagination = $this->paginationParameters($request);
         if ($pagination === null) {
             return $this->invalidPaginationResponse();
         }
-
-        $query = trim($query);
 
         return new JsonResponse(
             $area === null
@@ -232,12 +259,13 @@ class XvideosApiController extends ControllerBase
         return new JsonResponse($this->apiService->listTaxonomy($type, ...$pagination));
     }
 
-    private function videosByTaxonomy(Request $request, array $options, string $type): JsonResponse
+    private function videosByTaxonomy(Request $request, string $type): JsonResponse
     {
-        $name = trim((string) ($options['name'] ?? ''));
-        if ($name === '') {
+        $nameQuery = $request->query->all()['name'] ?? null;
+        if (!is_string($nameQuery) || trim($nameQuery) === '') {
             return new JsonResponse(['error' => 'A taxonomy name is required.'], 400);
         }
+        $name = trim($nameQuery);
 
         $pagination = $this->paginationParameters($request);
         if ($pagination === null) {

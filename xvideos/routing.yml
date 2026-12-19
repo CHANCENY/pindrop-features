@@ -6,6 +6,14 @@ xvideos.csv_upload:
   requirements:
     _permission: ['admin', 'super_admin']
 
+xvideos.listing_cache:
+  path: '/admin/xvideos/listing-cache'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\CsvUploadController::listingCache'
+  requirements:
+    _permission: ['admin', 'super_admin']
+
 xvideos.api.videos:
   path: '/api/xvideos/videos'
   methods: ['GET']

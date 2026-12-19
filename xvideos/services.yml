@@ -11,6 +11,7 @@ xvideos.api.service:
   class: Simp\Pindrop\Modules\xvideos\src\Service\XvideosApiService
   arguments:
     - "@database"
+    - "@cache"
 
 xvideos.client_accounts:
   class: Simp\Pindrop\Modules\xvideos\src\Service\ClientAccountService

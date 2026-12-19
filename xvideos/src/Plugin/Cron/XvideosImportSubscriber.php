@@ -4,19 +4,28 @@ namespace Simp\Pindrop\Modules\xvideos\src\Plugin\Cron;
 
 use DirectoryIterator;
 use RuntimeException;
+use Simp\Pindrop\Caching\Cache;
 use Simp\Pindrop\Database\DatabaseService;
 use Simp\Pindrop\Modules\cron\src\Plugin\Cron\interface\CronDefinitionSubscriberInterface;
 use Simp\Pindrop\Modules\cron\src\Plugin\Cron\Schedule;
 use Simp\Pindrop\Modules\xvideos\src\Service\CsvToJson;
 use Simp\Pindrop\Modules\xvideos\src\Service\Xvideos;
+use Simp\Pindrop\Modules\xvideos\src\Service\XvideosApiService;
 
 class XvideosImportSubscriber implements CronDefinitionSubscriberInterface
 {
     private Xvideos $videoService;
+    private XvideosApiService $apiService;
 
     public function __construct(DatabaseService $databaseService)
     {
         $this->videoService = new Xvideos($databaseService);
+
+        $cache = \getAppContainer()->get('cache');
+        $this->apiService = new XvideosApiService(
+            $databaseService,
+            $cache instanceof Cache ? $cache : new Cache($databaseService)
+        );
     }
 
     public function name(): string
@@ -40,9 +49,13 @@ class XvideosImportSubscriber implements CronDefinitionSubscriberInterface
             $schedule->addLog('Xvideos CSV import started.', 'start');
 
             try {
-                $summary = $this->processChunks();
-                $schedule->addLog($summary, 'ok');
-                $messages .= $summary . PHP_EOL;
+                $result = $this->processChunks();
+                $schedule->addLog($result['summary'], 'ok');
+                $messages .= $result['summary'] . PHP_EOL;
+
+                if ($result['imported']) {
+                    $this->apiService->refreshCountCache();
+                }
             } catch (\Exception $exception) {
                 $message = 'Xvideos CSV import failed: ' . $exception->getMessage();
                 $schedule->addLog($message, 'error');
@@ -55,7 +68,8 @@ class XvideosImportSubscriber implements CronDefinitionSubscriberInterface
         return $messages;
     }
 
-    private function processChunks(): string
+    /** @return array{summary: string, imported: bool} */
+    private function processChunks(): array
     {
         $container = \getAppContainer();
         $fileSystem = $container->get('filesystem');
@@ -67,7 +81,7 @@ class XvideosImportSubscriber implements CronDefinitionSubscriberInterface
 
         $chunkDirectory = $fileSystem->resolvedRealPath('public://splitter/chunks');
         if (!is_dir($chunkDirectory)) {
-            return 'CSV chunks directory does not exist; nothing to import.';
+            return ['summary' => 'CSV chunks directory does not exist; nothing to import.', 'imported' => false];
         }
         if (!is_readable($chunkDirectory)) {
             throw new RuntimeException("CSV chunks directory is not readable: {$chunkDirectory}");
@@ -121,8 +135,11 @@ class XvideosImportSubscriber implements CronDefinitionSubscriberInterface
             }
         }
 
-        return $processed
-            ? 'Imported CSV chunks: ' . implode(', ', $processed)
-            : 'No CSV chunks found to import.';
+        return [
+            'summary' => $processed
+                ? 'Imported CSV chunks: ' . implode(', ', $processed)
+                : 'No CSV chunks found to import.',
+            'imported' => $processed !== [],
+        ];
     }
 }
