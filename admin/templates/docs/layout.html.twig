@@ -1,0 +1,83 @@
+{% set documentations = admin_docs_list() %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Documentations - {% block title %}{% endblock %}
+    </title>
+    <link rel="stylesheet" href="{{ plugin_asset('admin', 'css', 'docs.css')}}">
+    <link rel="stylesheet" href="{{ plugin_asset('admin', 'css', 'modal.css')}}">
+</head>
+
+<body>
+    <div class="documentation-layout">
+
+        {# Sidebar #}
+        <aside class="documentation-sidebar">
+            {% for category, items in documentations %}
+            <details data-category="{{ category|title }}" class="sidebar-group" {% if loop.first %} open{% endif %}>
+                <summary>
+                    {{ category|title }}
+                </summary>
+
+                <ul>
+                    {% for item in items %}
+                    <li>
+                        <a data-docname="{{ item.label.value }}" href="#{{ item.label|lower|replace({' ': '-'}) }}" {%
+                            if loop.first and loop.parent is defined and loop.parent.first %} class="active" {% endif
+                            %}>
+                            {{ item.label|capitalize }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endfor %}
+        </aside>
+
+        {# Content area #}
+        {# Content area #}
+        <main class="documentation-content">
+            <header class="documentation-topbar">
+                <div class="documentation-topbar-title">
+                    <div class="documentation-topbar-icon" aria-hidden="true">
+                        ≡
+                    </div>
+
+                    <div>
+                        <h1 id="documentation-topbar-title">
+                            {% block page_heading %}
+                            Documentation
+                            {% endblock %}
+                        </h1>
+
+                        <p class="documentation-topbar-subtitle">
+                            {% block page_subtitle %}
+                            Help and administration guides
+                            {% endblock %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="documentation-topbar-meta">
+                    {% block page_meta %}
+                    Help Center
+                    {% endblock %}
+                </div>
+            </header>
+
+            <div class="content-area">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+
+    </div>
+</body>
+
+</html>

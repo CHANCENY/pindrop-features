@@ -1,0 +1,38 @@
+<h1>Media and Uploads</h1>
+
+<p>The admin plugin provides media browsing, media upload, file picking, and chunked uploads.</p>
+
+<h2>Media endpoints</h2>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Action</th></tr>
+    <tr><td><code>/media/windows</code></td><td>GET, POST</td><td>Returns the media window template with a paginated file list. Query parameters: <code>limit</code> (1 to 100, default 12), <code>page</code>, and <code>search</code> (matches filenames).</td></tr>
+    <tr><td><code>/media/upload</code></td><td>POST</td><td>Uploads files from the <code>file</code> fields to <code>public://uploads/{name}</code>. Maximum size is 10 MB and all file types are allowed. Files are saved as file entities.</td></tr>
+    <tr><td><code>/media/pick-file/{fid}</code></td><td>GET</td><td>Returns file metadata as JSON: <code>fid</code>, <code>name</code>, <code>type</code>, <code>uri</code>, and <code>size</code>.</td></tr>
+</table>
+
+<h2>Chunked upload endpoints</h2>
+
+<p>These routes require <code>can_upload_files</code>.</p>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Action</th></tr>
+    <tr><td><code>/internal/upload/chunk</code></td><td>GET, POST</td><td>Accepts a JSON body with <code>config</code> (maxSize, allowedTypes), <code>position</code> (start, middle, end), <code>uploadKey</code>, <code>name</code>, and base64 <code>data</code>.</td></tr>
+    <tr><td><code>/internal/upload/session/{id}</code></td><td>GET, POST</td><td>Returns the list of files uploaded in the session for the given upload key.</td></tr>
+    <tr><td><code>/internal/upload/delete/{id}</code></td><td>GET, POST</td><td>Permanently deletes the file entity with the given ID.</td></tr>
+</table>
+
+<h2>Chunk upload flow</h2>
+
+<ol>
+    <li>Each chunk is appended to a temporary file under <code>public://upload_tmp/{uploadKey}</code>.</li>
+    <li>For <code>start</code> and <code>middle</code> chunks, the endpoint returns <code>{"status": true}</code>.</li>
+    <li>On the final chunk, the endpoint checks the MIME type and file size.</li>
+    <li>The file is moved to <code>public://uploads/{month-year}/</code> with a numeric suffix if the name exists.</li>
+    <li>A <code>File</code> entity is saved with name, URI, MIME type, size, dimensions, title, alt text, and owner ID.</li>
+    <li>The file info is added to the session list for the upload key.</li>
+</ol>
+
+<div class="info-box">
+    The upload key groups files for one form session. Call the session endpoint to list uploaded files and the delete endpoint to remove a file.
+</div>

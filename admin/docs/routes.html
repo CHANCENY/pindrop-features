@@ -1,0 +1,85 @@
+<h1>Routes</h1>
+
+<p>The admin plugin defines its routes in <code>routing.yml</code> and in PHP attributes on controller methods. Each route lists the HTTP methods and the permission required.</p>
+
+<h2>Admin pages</h2>
+
+<table>
+    <tr><th>Route name</th><th>Method and path</th><th>Controller</th><th>Permission</th></tr>
+    <tr><td><code>admin.dashboard</code></td><td>GET <code>/admin</code></td><td><code>AdminController::dashboard</code></td><td><code>can_access_admin_panel</code></td></tr>
+    <tr><td><code>admin.plugins</code></td><td>GET <code>/admin/plugins</code></td><td><code>PluginController::index</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.install.page</code></td><td>GET, POST <code>/admin/plugins/install</code></td><td><code>PluginController::install</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.install</code></td><td>GET, POST <code>/admin/plugins/install/[plugin:string]</code></td><td><code>PluginController::install</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.config</code></td><td>GET, POST <code>/admin/plugins/config/[plugin:string]</code></td><td><code>PluginController::config</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.enable</code></td><td>POST <code>/admin/plugins/enable/[plugin:string]</code></td><td><code>PluginController::enable</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.disable</code></td><td>POST <code>/admin/plugins/disable/[plugin:string]</code></td><td><code>PluginController::disable</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.uninstall</code></td><td>GET, POST <code>/admin/plugins/uninstall/[plugin:string]</code></td><td><code>PluginController::uninstall</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.scan</code></td><td>POST <code>/admin/plugins/scan</code></td><td><code>PluginController::scan</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.plugins.upload</code></td><td>POST <code>/admin/plugins/upload</code></td><td><code>PluginController::upload</code></td><td><code>can_administer_plugins</code></td></tr>
+    <tr><td><code>admin.settings</code></td><td>GET, POST <code>/admin/settings</code></td><td><code>AdminController::settings</code></td><td><code>can_administer_settings</code></td></tr>
+    <tr><td><code>admin.users</code></td><td>GET <code>/admin/users</code></td><td><code>AdminController::users</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.logs</code></td><td>GET <code>/admin/logs</code></td><td><code>LogsController::index</code></td><td><code>can_view_system_logs</code></td></tr>
+    <tr><td><code>admin.logs.clear</code></td><td>POST <code>/admin/logs/clear</code></td><td><code>LogsController::clear</code></td><td><code>can_clear_system_logs</code></td></tr>
+</table>
+
+<h2>User routes</h2>
+
+<table>
+    <tr><th>Route name</th><th>Method and path</th><th>Controller</th><th>Permission</th></tr>
+    <tr><td><code>admin.users.create</code></td><td>GET, POST <code>/admin/users/create</code></td><td><code>AdminController::createUser</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.view</code></td><td>GET <code>/admin/users/[user_id:int]</code></td><td><code>AdminController::viewUser</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.edit</code></td><td>GET, POST <code>/admin/users/[user_id:int]/edit</code></td><td><code>AdminController::editUser</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.delete</code></td><td>GET, POST <code>/admin/users/[user_id:int]/delete</code></td><td><code>AdminController::deleteUser</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.toggle_status</code></td><td>POST <code>/admin/users/[user_id:int]/toggle</code></td><td><code>AdminController::toggleUserStatus</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.bulk_action</code></td><td>POST <code>/admin/users/bulk</code></td><td><code>AdminController::bulkUserAction</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.import</code></td><td>POST <code>/admin/users/import</code></td><td><code>AdminController::import</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.import_preview</code></td><td>POST <code>/admin/users/import-preview</code></td><td><code>AdminController::importPreview</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.import_template</code>, <code>admin.user.import.template</code></td><td>GET <code>/admin/users/import-template</code></td><td><code>AdminController::importTemplate</code></td><td><code>can_administer_users</code></td></tr>
+    <tr><td><code>admin.users.permissions</code></td><td>GET, POST <code>/admin/users/[user_id:int]/permissions</code></td><td><code>AdminController::manageUserPermissions</code></td><td><code>can_administer_permissions</code></td></tr>
+    <tr><td><code>admin.users.permissions.all</code></td><td>GET, POST <code>/admin/users/permissions</code></td><td><code>AdminController::manageUserPermissionsAll</code></td><td><code>can_administer_permissions</code></td></tr>
+    <tr><td><code>users.view.user</code></td><td>GET <code>/user/[user_id:int]</code></td><td><code>AdminController::viewUserDisplay</code></td><td><code>can_manage_own_profile</code></td></tr>
+</table>
+
+<h2>Authentication routes</h2>
+
+<table>
+    <tr><th>Route name</th><th>Method and path</th><th>Controller</th><th>Permission</th></tr>
+    <tr><td><code>user.login</code></td><td>GET, POST <code>/user/login</code></td><td><code>AdminController::login</code></td><td>Public</td></tr>
+    <tr><td><code>user.logout</code></td><td>GET, POST <code>/user/logout</code></td><td><code>AdminController::logout</code></td><td>Public</td></tr>
+    <tr><td><code>user.register</code></td><td>GET, POST <code>/user/register</code></td><td><code>AdminController::register</code></td><td>Public</td></tr>
+    <tr><td><code>user.forgot_password</code></td><td>GET, POST <code>/user/forgot-password</code></td><td><code>AdminController::forgotPassword</code></td><td>Public</td></tr>
+    <tr><td><code>user.reset_password</code></td><td>GET, POST <code>/user/reset-password/[token:string]</code></td><td><code>AdminController::resetPassword</code></td><td>Public</td></tr>
+    <tr><td><code>user.verify_email</code></td><td>GET <code>/user/verify-email/[token:string]</code></td><td><code>AdminController::verifyEmail</code></td><td>Public</td></tr>
+    <tr><td><code>admin.twofactor</code></td><td>GET, POST <code>/auth/2fa/authorize</code></td><td><code>AdminController::twoFactorAuthorize</code></td><td>No gate</td></tr>
+    <tr><td><code>admin.user.twofactor</code></td><td>GET, POST <code>/auth/2fa/enable</code></td><td><code>AdminController::twoFactorEnable</code></td><td>No gate</td></tr>
+    <tr><td><code>admin.home</code></td><td>GET <code>/</code></td><td><code>AdminController::home</code></td><td>Public</td></tr>
+</table>
+
+<h2>Internal utility routes</h2>
+
+<table>
+    <tr><th>Route name</th><th>Method and path</th><th>Controller</th><th>Permission</th></tr>
+    <tr><td><code>admin.address</code></td><td>GET <code>/internal/address/[code:string]/[name:string]</code></td><td><code>AdminController::addressFieldBuild</code></td><td><code>can_access_internal_api</code></td></tr>
+    <tr><td><code>admin.autocomplete</code></td><td>GET <code>/internal/autocomplete</code></td><td><code>AdminController::autocomplete</code></td><td><code>can_access_internal_api</code></td></tr>
+    <tr><td><code>admin.autocomplete.countries</code></td><td>GET <code>/internal/countries</code></td><td><code>AdminController::countries</code></td><td><code>can_access_internal_api</code></td></tr>
+    <tr><td><code>admin.csrf.token</code></td><td>GET <code>/internal/csrf-token/generator</code></td><td><code>AdminController::csrfTokenGenerator</code></td><td><code>can_access_internal_api</code></td></tr>
+    <tr><td><code>admin.upload.chunk</code></td><td>GET, POST <code>/internal/upload/chunk</code></td><td><code>UploadFileController::chunkUpload</code></td><td><code>can_upload_files</code></td></tr>
+    <tr><td><code>admin.upload.delete</code></td><td>GET, POST <code>/internal/upload/delete/[id:int]</code></td><td><code>UploadFileController::deleteFile</code></td><td><code>can_upload_files</code></td></tr>
+    <tr><td><code>admin.upload.finished</code></td><td>GET, POST <code>/internal/upload/session/[id:string]</code></td><td><code>UploadFileController::sessionFile</code></td><td><code>can_upload_files</code></td></tr>
+    <tr><td><code>commerce_store.address.test</code></td><td>GET <code>/admin/testing</code></td><td><code>AdminController::test</code></td><td>Public</td></tr>
+</table>
+
+<h2>Attribute routes</h2>
+
+<p>These routes are declared with <code>#[AttributeRoute]</code> in the controller classes.</p>
+
+<table>
+    <tr><th>Class</th><th>Path</th><th>Purpose</th></tr>
+    <tr><td><code>DocumentationController</code></td><td><code>/admin/help/center</code></td><td>Help center page (<code>can_access_admin_help_docs</code>).</td></tr>
+    <tr><td><code>DocumentationController</code></td><td><code>/admin/help/center/documentation</code></td><td>Returns one documentation HTML file (<code>can_access_admin_help_docs</code>).</td></tr>
+    <tr><td><code>AdminAttributeRouteController</code></td><td><code>/terms</code></td><td>Returns the text "Terms of site".</td></tr>
+    <tr><td><code>AdminAttributeRouteController</code></td><td><code>/admin/server/mails</code></td><td>Lists, views, and deletes local mails (<code>can_manage_local_mails</code>).</td></tr>
+    <tr><td><code>MediaController</code></td><td><code>/media/windows</code></td><td>Paginated media window with search.</td></tr>
+    <tr><td><code>MediaController</code></td><td><code>/media/upload</code></td><td>Uploads one or more files to <code>public://uploads</code>.</td></tr>
+    <tr><td><code>MediaController</code></td><td><code>/media/pick-file/[fid:int]</code></td><td>Returns file metadata as JSON.</td></tr>
+</table>

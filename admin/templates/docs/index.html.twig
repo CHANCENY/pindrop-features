@@ -1,0 +1,29 @@
+{% extends "@admin/docs/layout.html.twig" %}
+
+{% block title %}Help{% endblock %}
+
+{% block content %}
+
+<script type="module" src="/themes/admin/assets/js/behavior.js"></script>
+
+<script type="module">
+    import Documentation from "/themes/admin/assets/js/documentation.js"
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const sidebar = document.querySelector("aside.documentation-sidebar");
+        const topbar = document.querySelector("header.documentation-topbar");
+        const contentArea = document.querySelector("div.content-area");
+        const documentation = new Documentation(
+            sidebar,
+            topbar,
+            contentArea
+        );
+
+        documentation.setBehavior(window.behaviour);
+
+        documentation.loadFirstPage();
+    })
+
+</script>
+
+{% endblock %}

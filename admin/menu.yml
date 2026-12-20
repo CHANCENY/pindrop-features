@@ -42,3 +42,10 @@ groups:
       route: admin.logs
       title: System Logs
       weight: 6
+    help_center:
+      icon: fa fa-circle-info
+      permissions:
+        - can_access_admin_help_docs
+      route: DocumentationController.documentation
+      title: Help Center
+      weight: 12

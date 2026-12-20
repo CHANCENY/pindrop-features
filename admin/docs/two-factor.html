@@ -1,0 +1,56 @@
+<h1>Two-Factor Authentication</h1>
+
+<p>The admin plugin supplies two-factor authentication (2FA) pages and the Google Authenticator provider.</p>
+
+<h2>Settings</h2>
+
+<table>
+    <tr><th>Setting</th><th>Value</th><th>Purpose</th></tr>
+    <tr><td>Two Factor Settings</td><td><code>two_factor</code></td><td>Saved in the settings service.</td></tr>
+    <tr><td>two_factor_key</td><td><code>google_authenticator</code></td><td>Selects the active 2FA provider.</td></tr>
+    <tr><td>is_enabled</td><td><code>1</code> or empty</td><td>Turns the 2FA challenge on at login.</td></tr>
+</table>
+
+<h2>Login challenge</h2>
+
+<p>The login controller checks the <code>two_factor</code> setting. When <code>is_enabled</code> is <code>1</code> and the provider exists, the controller:</p>
+
+<ol>
+    <li>Fires <code>TWO_FACTOR_AUTHENTICATION_REQUIRED</code>.</li>
+    <li>Stores <code>two_factor_session</code> with the provider key and user ID.</li>
+    <li>Redirects to <code>/auth/2fa/authorize</code>.</li>
+</ol>
+
+<h2>Authorize route</h2>
+
+<p><code>/auth/2fa/authorize</code>:</p>
+
+<ul>
+    <li>Requires a <code>two_factor_session</code>. Without it, the user is sent back to <code>/</code>.</li>
+    <li>If the user has not enabled 2FA yet, it redirects to <code>/auth/2fa/enable</code>.</li>
+    <li>GET shows the provider form.</li>
+    <li>POST checks the submitted <code>otp</code> with the user's TOTP secret. On success it creates the session and sets the session cookie.</li>
+</ul>
+
+<h2>Enable route</h2>
+
+<p><code>/auth/2fa/enable</code> lets an authenticated user turn on 2FA:</p>
+
+<ol>
+    <li>The controller creates a secret, builds a QR code, and saves the secret.</li>
+    <li>The page shows the QR code, the secret key, and six one-time-code inputs.</li>
+    <li>On POST, the controller verifies the code. On success it sets <code>twoFactorEnabled</code> on the user, saves the user, and creates the session.</li>
+</ol>
+
+<h2>Google Authenticator provider</h2>
+
+<table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Name</td><td>Google Authenticator</td></tr>
+    <tr><td>Key</td><td><code>google_authenticator</code></td></tr>
+    <tr><td>Description</td><td>Use Google Authenticator for two-factor authentication.</td></tr>
+    <tr><td>Registered in</td><td><code>two_factor.provider.yml</code></td></tr>
+    <tr><td>Class</td><td><code>TwoFactor\TwoFactorGoogleAuthenticator</code></td></tr>
+</table>
+
+<p>To add another provider, create a class that implements <code>TwoFactorInterface</code> and register it in <code>two_factor.provider.yml</code>.</p>

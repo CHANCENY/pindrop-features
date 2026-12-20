@@ -1,0 +1,47 @@
+<h1>Help Center</h1>
+
+<p>The admin plugin serves its own documentation in a Help Center at <code>/admin/help/center</code>. Access requires <code>can_access_admin_help_docs</code>.</p>
+
+<h2>How documentation is found</h2>
+
+<p><code>DocumentationManager</code> scans the <code>docs/</code> folder of every enabled plugin. For each file it stores:</p>
+
+<ul>
+    <li>the plugin name as the group,</li>
+    <li>the file name without extension as the label,</li>
+    <li>the full file path.</li>
+</ul>
+
+<p>The sidebar lists each group and its documents. The admin layout uses <code>admin_docs_list()</code>, a Twig function that returns the document list from <code>DocumentationManager</code>.</p>
+
+<h2>Writing a documentation file</h2>
+
+<p>Add an HTML file to <code>modules/contrib/{plugin}/docs/</code>. Put only the HTML that goes inside the body. Do not include <code>html</code>, <code>head</code>, or <code>body</code> tags.</p>
+
+<pre><code>&lt;h1&gt;Page Title&lt;/h1&gt;
+
+&lt;p&gt;Short introduction.&lt;/p&gt;
+
+&lt;h2&gt;Section&lt;/h2&gt;
+
+&lt;p&gt;Details here.&lt;/p&gt;</code></pre>
+
+<p>The first <code>h1</code> becomes the page title in the top bar. The rest of the HTML is placed in the content area.</p>
+
+<h2>Loading content</h2>
+
+<p><code>GET /admin/help/center/documentation?groupId={group}&amp;docname={label}</code> returns the raw HTML file. On the page, the Documentation script fetches this endpoint when a sidebar link is clicked.</p>
+
+<h2>Layout and styling</h2>
+
+<p>The layout template provides CSS for headings, paragraphs, lists, tables, code blocks, links, and callout boxes. Use these classes inside your HTML:</p>
+
+<table>
+    <tr><th>Class</th><th>Use</th></tr>
+    <tr><td><code>info-box</code>, <code>note</code>, <code>alert</code></td><td>Blue information box.</td></tr>
+    <tr><td><code>warning</code></td><td>Amber warning box.</td></tr>
+</table>
+
+<h2>Cache note</h2>
+
+<p>In production, the documentation list is cached under the key <code>system.dcumentation.help.docs</code>. When you add or remove files in production, clear the cache to update the sidebar.</p>
