@@ -1,0 +1,73 @@
+<h1>Music Cron Plugin</h1>
+
+<p>The <code>music_cron</code> plugin is a bulk importer for the <code>music</code> plugin. It scans album folders on disk, reads audio metadata, creates music records, moves files to permanent storage, and clears imported folders.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/music_cron</code><br>
+    <strong>Plugin key:</strong> <code>music_cron</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>cron</code>, <code>music</code>, <code>ffmpeg_worker</code><br>
+    <strong>Routes:</strong> none<br>
+    <strong>Own tables:</strong> none
+</div>
+
+<h2>Install</h2>
+
+<pre><code>./pindro plugin:install music
+./pindro plugin:install ffmpeg_worker
+./pindro plugin:enable music
+./pindro plugin:enable ffmpeg_worker
+./pindro plugin:enable cron
+./pindro plugin:enable music_cron
+./pindro cache:clear</code></pre>
+
+<h2>Folder layout</h2>
+
+<p>Drop one folder per album in <code>sites/default/files/music/albums/untrace/</code>. A folder holds the audio files of one artist.</p>
+
+<pre><code>sites/default/files/music/albums/untrace/
+  Artist Name/
+    1. Track One.mp3
+    2. Track Two.mp3</code></pre>
+
+<ul>
+    <li>The plugin reads tags from each file with <code>ffprobe</code> through <code>ffmpeg_worker</code>.</li>
+    <li>When a folder has tracks with different artist tags, the plugin skips the other artist and writes a warning. It does not merge the tracks into the album.</li>
+    <li>Imported records belong to the system account with user ID <code>0</code>.</li>
+</ul>
+
+<h2>Run the import</h2>
+
+<ol>
+    <li>Run the self-test first with <code>./pindro music-cron:selftest</code>.</li>
+    <li>Run a one-off import with <code>./pindro music-cron:run</code>.</li>
+    <li>For regular imports, open <strong>Tasks</strong> at <code>/admin/crons</code>, create a job under <strong>Music Album Ingest</strong>, and create a schedule for the <strong>Music album ingest subscriber</strong>.</li>
+</ol>
+
+<h2>CLI</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Action</th></tr>
+    <tr><td><code>music-cron:run</code></td><td><code>runIngestNow</code></td><td>Import album folders from <code>untrace/</code>.</td></tr>
+    <tr><td><code>music-cron:selftest</code></td><td><code>runStorageSelftest</code></td><td>Check the storage move path before a real import.</td></tr>
+    <tr><td><code>music-cron:plalist:run</code></td><td><code>runPlaylist</code></td><td>Run the playlist import.</td></tr>
+    <tr><td><code>music-cron:lyrics</code></td><td><code>runLyrics</code></td><td>Run the lyrics import.</td></tr>
+    <tr><td><code>music-cron:singles</code></td><td><code>runSingles</code></td><td>Import tracks that have no album.</td></tr>
+</table>
+
+<div class="note">
+    The playlist command name is spelled <code>music-cron:plalist:run</code> in the plugin source. Use that spelling.
+</div>
+
+<h2>Dedupe and cleanup</h2>
+
+<ul>
+    <li>Before creating a track, the plugin checks the artist and slugified title with <code>TrackService::findByArtistAndSlug()</code>. A match is skipped and the file stays in place for review.</li>
+    <li>An album folder is deleted only when every file in it is imported or skipped as a duplicate.</li>
+    <li>If any file fails, that file and the folder stay for the next run.</li>
+    <li>One cover image is extracted per album from the first track that has embedded art.</li>
+</ul>
+
+<div class="warning">
+    Run <code>./pindro music-cron:selftest</code> before you schedule a production import. The file move path depends on <code>FileSystemService</code>, which normally expects a file from an HTTP upload.
+</div>

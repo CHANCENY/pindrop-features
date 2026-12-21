@@ -1,0 +1,31 @@
+music_cron.storage_mover:
+  class: Simp\Pindrop\Modules\music_cron\src\Service\StorageMover
+  arguments:
+    - "@filesystem"
+  tags:
+    - "music_cron"
+
+music_cron.ingest:
+  class: Simp\Pindrop\Modules\music_cron\src\Service\MusicIngestService
+  arguments:
+    - "@music.artist"
+    - "@music.album"
+    - "@music.track"
+    - "@music_cron.storage_mover"
+    - "@music.playlist"
+  tags:
+    - "music_cron"
+
+music_cron.downloader:
+  class: Simp\Pindrop\Modules\music_cron\src\Service\SpotifyAlbum
+  arguments:
+    - "@database"
+  tags:
+    - "music_downloader"
+
+music_cron.syncalong:
+  class: Simp\Pindrop\Modules\music_cron\src\Service\SyncAlongService
+  arguments:
+    - "@music.media_url"
+  tags:
+    - "music_cron"
