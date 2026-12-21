@@ -1,0 +1,47 @@
+<h1>Audit Log Plugin</h1>
+
+<p>The <code>audit_log</code> plugin records security-relevant events and shows them in a filterable admin list. It also removes old entries by a retention policy.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/audit_log</code><br>
+    <strong>Plugin key:</strong> <code>audit_log</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Database table:</strong> <code>audit_log_entries</code>
+</div>
+
+<h2>Recorded events</h2>
+
+<table>
+    <tr><th>Event</th><th>Handler</th></tr>
+    <tr><td>User login</td><td><code>onLogin</code></td></tr>
+    <tr><td>User logout</td><td><code>onLogout</code></td></tr>
+    <tr><td>Failed login</td><td><code>onLoginFailed</code></td></tr>
+    <tr><td>User created</td><td><code>onUserCreated</code></td></tr>
+    <tr><td>User deleted</td><td><code>onUserDeleted</code></td></tr>
+    <tr><td>Plugin installed</td><td><code>onPluginInstalled</code></td></tr>
+    <tr><td>Plugin uninstalled</td><td><code>onPluginUninstalled</code></td></tr>
+    <tr><td>Custom entry</td><td><code>onCustomEntry</code></td></tr>
+</table>
+
+<p>Other plugins can add custom entries through the <code>audit_log</code> service, which has these methods: <code>log</code>, <code>findAll</code>, <code>countAll</code>, <code>purgeOlderThan</code>, and <code>purgeByRetentionPolicy</code>.</p>
+
+<h2>Admin dashboard</h2>
+
+<p>Open <strong>Audit Log</strong> in the admin sidebar, or go to <code>/admin/audit-log</code>.</p>
+
+<table>
+    <tr><th>Route</th><th>Method</th><th>Permission</th><th>Action</th></tr>
+    <tr><td><code>/admin/audit-log</code></td><td>GET</td><td><code>can_access_audit_log</code></td><td>List and filter log entries.</td></tr>
+    <tr><td><code>/admin/audit-log/purge</code></td><td>POST</td><td><code>can_access_audit_log</code></td><td>Purge old entries.</td></tr>
+    <tr><td><code>/internal/audit-log/entries</code></td><td>GET</td><td><code>can_access_internal_api</code></td><td>Return entries as JSON for live refresh or other clients.</td></tr>
+</table>
+
+<h2>Settings</h2>
+
+<p>The settings class is <code>AuditLogSettings</code>, declared in <code>settings.config.yml</code> under the key <code>audit_log</code>. Use it to set the log retention policy. The purge action and <code>purgeByRetentionPolicy()</code> use these settings.</p>
+
+<h2>Permissions</h2>
+
+<div class="note">
+    <code>can_access_audit_log</code> is given to <code>super_admin</code> and <code>admin</code> by default. To let another role open the log, grant it on the Permissions screen.
+</div>
