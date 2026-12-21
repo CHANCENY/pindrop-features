@@ -1,0 +1,62 @@
+<h1>Finance Tracking Plugin</h1>
+
+<p>The <code>finance_tracking</code> plugin tracks personal finances: accounts, transactions, budgets, associations, and preferences.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/finance_tracking</code><br>
+    <strong>Plugin key:</strong> <code>finance_tracking</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>cron</code>, <code>signals_slots</code><br>
+    <strong>Tables:</strong> <code>account</code>, <code>transaction</code>, <code>budget</code>, <code>association</code>, <code>preference</code>, <code>account_session</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable <code>signals_slots</code>, <code>cron</code>, and then <code>finance_tracking</code>.</li>
+    <li>Create the tables from the SQL files in <code>mysql/</code>.</li>
+    <li>Assign the <code>finance_accounts_owner</code> role or grant the needed finance permissions.</li>
+</ol>
+
+<h2>Pages</h2>
+
+<p>These routes are declared with route attributes in <code>src/Routes/FinanceController.php</code> and <code>src/Routes/FinanceSafeController.php</code>.</p>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Permission</th><th>Action</th></tr>
+    <tr><td><code>/finances</code></td><td>GET, POST</td><td><code>can_access_overview</code></td><td>Overview dashboard.</td></tr>
+    <tr><td><code>/login</code>, <code>/register</code></td><td>GET, POST</td><td>none</td><td>Finance login and registration.</td></tr>
+    <tr><td><code>/finances/select-account</code></td><td>GET, POST</td><td><code>can_manage_own_finance_accounts</code> or <code>can_manage_other_finance_accounts</code></td><td>Select the active account.</td></tr>
+    <tr><td><code>/finances/accounts</code></td><td>GET</td><td>same as above</td><td>List finance accounts.</td></tr>
+    <tr><td><code>/finances/create-finance-account</code></td><td>GET, POST</td><td><code>can_manage_own_finance_accounts</code></td><td>Create a finance account.</td></tr>
+    <tr><td><code>/finances/budgets</code></td><td>GET</td><td><code>can_manage_own_budgets</code> or <code>can_manage_other_budgets</code></td><td>List budgets.</td></tr>
+    <tr><td><code>/finances/new-budget</code></td><td>GET, POST</td><td><code>can_manage_own_budgets</code></td><td>Create a budget.</td></tr>
+    <tr><td><code>/finances/transactions</code></td><td>GET</td><td><code>can_manage_own_transactions</code> or <code>can_manage_other_transactions</code></td><td>List transactions.</td></tr>
+    <tr><td><code>/finances/transactions/add-transaction</code></td><td>GET, POST</td><td>same as above</td><td>Add a transaction.</td></tr>
+    <tr><td><code>/finances/transaction/[id]</code></td><td>GET, POST</td><td>same as above</td><td>View or edit a transaction.</td></tr>
+    <tr><td><code>/finances/transaction/[id]/delete</code></td><td>GET, POST</td><td>same as above</td><td>Delete a transaction.</td></tr>
+    <tr><td><code>/finances/settings</code></td><td>GET, POST</td><td><code>can_manage_preferences</code></td><td>Finance settings.</td></tr>
+    <tr><td><code>/finances/profile</code></td><td>GET, POST</td><td><code>can_manage_own_profile</code></td><td>Edit the finance profile.</td></tr>
+    <tr><td><code>/finances/associations</code></td><td>GET, POST</td><td><code>can_manage_own_association</code></td><td>Manage associations.</td></tr>
+</table>
+
+<h2>Signals and slots</h2>
+
+<p>The plugin emits signals from <code>signals.yml</code>, including <code>finance_tracking.currency.changed</code> and <code>finance_tracking.transaction.occured</code>. The slots in <code>src/Slot/</code> are <code>BudgetCreation</code>, <code>CurrencyConversion</code>, <code>TransactionDeleted</code>, and <code>TransactionOccured</code>. Wire them at <code>/admin/signals</code>.</p>
+
+<h2>Preference actions</h2>
+
+<p>Preference actions run when their condition is met. Two actions are included: <code>LowBalanceActionEmail</code> and <code>WeeklyMoneyNoteEmail</code>. Set them in the finance settings.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td><code>db_access_finance_tracking</code></td><td>Full access to finance tables.</td></tr>
+    <tr><td><code>can_manage_own_finance_accounts</code></td><td>Create and manage own finance accounts.</td></tr>
+    <tr><td><code>can_manage_own_budgets</code></td><td>Create and manage own budgets.</td></tr>
+    <tr><td><code>can_manage_own_transactions</code></td><td>Create and manage own transactions.</td></tr>
+    <tr><td><code>can_access_overview</code></td><td>Open the overview dashboard.</td></tr>
+    <tr><td><code>can_manage_preferences</code></td><td>Change own preference settings.</td></tr>
+    <tr><td><code>can_manage_own_association</code></td><td>Manage associations.</td></tr>
+</table>
