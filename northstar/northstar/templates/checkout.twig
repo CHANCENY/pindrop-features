@@ -1,0 +1,113 @@
+{% extends '@northstar/layout.twig' %}
+{% set page_title = 'Delivery details' %}
+{% block content %}
+    <section class="container page-title">
+        <div class="eyebrow">Almost yours</div>
+        <h1>Checkout</h1>
+        <p>First, tell us where to send your order. Your order history will be saved to your signed-in account.</p>
+    </section>
+    <section class="container northstar-checkout-progress" aria-label="Checkout progress">
+        <span class="active"><b>1</b> Delivery</span>
+        <span><b>2</b> Payment</span>
+        <span><b>3</b> Review</span>
+    </section>
+    <section class="container form-page checkout-grid northstar-checkout-grid">
+        <form class="form-card northstar-checkout-form" action="/checkout" method="post">
+            {% if csrf_token %}<input type="hidden" name="_csrf_token" value="{{ csrf_token }}">{% endif %}
+            <input type="hidden" name="_action" value="details">
+            {% if error %}<p class="northstar-message error" role="alert">{{ error }}</p>{% endif %}
+            <h2>Delivery details</h2>
+            <fieldset>
+                <legend>Contact information</legend>
+                <div class="form-grid">
+                    <label class="full">Account email<input type="email" name="email" value="{{ values.email|default('') }}" autocomplete="email" readonly required></label>
+                    <label>First name<input name="first_name" value="{{ values.customer_first_name|default(values.first_name|default('')) }}" autocomplete="given-name" required></label>
+                    <label>Last name<input name="last_name" value="{{ values.customer_last_name|default(values.last_name|default('')) }}" autocomplete="family-name" required></label>
+                    <label class="full">Phone <span class="field-optional">(optional)</span><input type="tel" name="phone" value="{{ values.customer_phone|default(values.phone|default('')) }}" autocomplete="tel"></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Shipping method</legend>
+                <label class="full">Choose delivery
+                    <select name="shipping_method" required>
+                        {% for method in shipping_methods %}
+                            <option value="{{ method.id }}" {% if values.shipping_method|default('pickup') == method.id %}selected{% endif %}>{{ method.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <div class="delivery-address-section">
+                    {% if addresses %}
+                        <div class="saved-address-heading">
+                            <div>
+                                <div class="section-label">Your address book</div>
+                                <p>Select a saved address or add a new one for this order.</p>
+                            </div>
+                        </div>
+                        <div class="saved-address-options" role="radiogroup" aria-label="Delivery address">
+                            {% for address in addresses %}
+                                <label class="saved-address-option">
+                                    <input type="radio" name="saved_address_id" value="{{ address.id }}" {% if values.saved_address_id|default('new') == address.id ~ '' %}checked{% endif %}>
+                                    <span>
+                                        <span class="saved-address-card-heading">
+                                            <strong>{{ address.label|default('Saved address') }}</strong>
+                                            {% if address.is_default %}<small>Default</small>{% endif %}
+                                        </span>
+                                        <span class="saved-address-name">{{ address.first_name }} {{ address.last_name }}</span>
+                                        {% if address.company %}<span>{{ address.company }}</span>{% endif %}
+                                        <span>{{ address.line1 }}{% if address.line2 %}, {{ address.line2 }}{% endif %}</span>
+                                        <span>{{ address.city }}{% if address.state %}, {{ address.state }}{% endif %} {{ address.postal_code }}</span>
+                                        <span>{{ address.country_code }}</span>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                            <label class="saved-address-option new-address-option">
+                                <input type="radio" name="saved_address_id" value="new" {% if values.saved_address_id|default('new') == 'new' %}checked{% endif %}>
+                                <span>
+                                    <strong>Add a new address</strong>
+                                    <span>Enter a different delivery address for this order.</span>
+                                </span>
+                            </label>
+                        </div>
+                    {% else %}
+                        <input type="hidden" name="saved_address_id" value="new">
+                    {% endif %}
+                    <div class="form-grid address-fields">
+                        <label>Address<input name="address_line1" value="{{ values.billing_line1|default(values.address_line1|default('')) }}" autocomplete="address-line1"></label>
+                        <label>Address line 2<input name="address_line2" value="{{ values.billing_line2|default(values.address_line2|default('')) }}" autocomplete="address-line2"></label>
+                        <label>City<input name="address_city" value="{{ values.billing_city|default(values.address_city|default('')) }}" autocomplete="address-level2"></label>
+                        <label>State / region<input name="address_state" value="{{ values.billing_state|default(values.address_state|default('')) }}" autocomplete="address-level1"></label>
+                        <label>Postal code<input name="address_postal_code" value="{{ values.billing_postal_code|default(values.address_postal_code|default('')) }}" autocomplete="postal-code"></label>
+                        <label>Country code<input name="address_country_code" value="{{ values.billing_country_code|default(values.address_country_code|default('')) }}" maxlength="2" autocomplete="country" placeholder="US"></label>
+                    </div>
+                </div>
+            </fieldset>
+            <button class="button clay" type="submit">Continue to payment</button>
+        </form>
+        <aside class="summary">
+            <h2>Your order</h2>
+            {% for line in cart %}
+                <div class="summary-line"><span>{{ line.product.name }} × {{ line.quantity }}</span><b>{{ line.line_total }}</b></div>
+            {% endfor %}
+            <div class="summary-line total"><span>Subtotal</span><b>{{ subtotal }}</b></div>
+            <p class="checkout-note">Shipping, taxes, and eligible discounts are calculated before you confirm.</p>
+            <a class="button light" href="/cart">Return to cart</a>
+        </aside>
+    </section>
+    <script>
+    (() => {
+        const method = document.querySelector('[name="shipping_method"]');
+        const fields = document.querySelector('.address-fields');
+        const addressOptions = document.querySelectorAll('[name="saved_address_id"]');
+        const refreshAddress = () => {
+            if (!method || !fields) return;
+            const delivery = method.value !== 'pickup';
+            const selectedAddress = document.querySelector('[name="saved_address_id"]:checked')?.value;
+            const savedAddress = selectedAddress !== undefined && selectedAddress !== 'new';
+            fields.hidden = !delivery || savedAddress;
+        };
+        method?.addEventListener('change', refreshAddress);
+        addressOptions.forEach(input => input.addEventListener('change', refreshAddress));
+        refreshAddress();
+    })();
+    </script>
+{% endblock %}

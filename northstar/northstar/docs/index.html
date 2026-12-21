@@ -1,0 +1,44 @@
+<h1>Northstar Storefront Plugin</h1>
+
+<p>The <code>northstar</code> plugin is the public storefront for products managed by Stockflow. It has a catalog, product pages, a session cart, checkout, and signed-in account pages. It uses Stockflow services and does not create a second commerce database.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/northstar</code><br>
+    <strong>Plugin key:</strong> <code>northstar</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>stockflow</code>
+</div>
+
+<h2>Routes</h2>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Page</th></tr>
+    <tr><td><code>/shop</code></td><td>GET</td><td>Storefront home.</td></tr>
+    <tr><td><code>/shop/all</code></td><td>GET</td><td>Full product catalog.</td></tr>
+    <tr><td><code>/shop/product/[slug]</code></td><td>GET</td><td>Product details.</td></tr>
+    <tr><td><code>/cart</code></td><td>GET, POST</td><td>Session cart.</td></tr>
+    <tr><td><code>/checkout</code></td><td>GET, POST</td><td>Checkout. The page shows the full order total before confirmation.</td></tr>
+    <tr><td><code>/checkout/confirmation</code></td><td>GET</td><td>Order confirmation.</td></tr>
+    <tr><td><code>/account</code></td><td>GET</td><td>Account page with saved addresses.</td></tr>
+    <tr><td><code>/account/orders/view</code></td><td>GET</td><td>View an order from order history.</td></tr>
+    <tr><td><code>/account/orders/pay</code></td><td>GET, POST</td><td>Pay for a pending Authorize.Net order.</td></tr>
+    <tr><td><code>/account/login</code></td><td>GET, POST</td><td>Customer sign-in.</td></tr>
+    <tr><td><code>/account/register</code></td><td>GET, POST</td><td>Customer registration. Sends the email verification message.</td></tr>
+</table>
+
+<h2>How it works</h2>
+
+<ul>
+    <li>Products, inventory, shipping, tax, discounts, payments, and orders come from Stockflow services.</li>
+    <li>Enabled Stockflow payment methods are shown at checkout.</li>
+    <li>When Authorize.Net is enabled, card details are tokenized with Accept.js in the browser before they reach the application.</li>
+    <li>Signing in returns a customer to checkout when they came from the cart.</li>
+    <li>Delivery checkout offers saved addresses linked to the user or the Stockflow customer profile. New order addresses are saved for reuse and shown read-only on the account page.</li>
+    <li>The account page shows a <strong>Pay now</strong> link for a pending Authorize.Net payment when the gateway is enabled and configured. If it is not available, the page shows an email contact action when a store sender email is set.</li>
+</ul>
+
+<h2>Requirements</h2>
+
+<p>Install and enable <code>stockflow</code> first. The <code>customer</code> role and signed-in user roles receive the Stockflow table permissions needed to browse products and place orders.</p>
+
+<p>The templates are in <code>templates/</code>. <code>templates/layout.twig</code> is the shared page layout.</p>
