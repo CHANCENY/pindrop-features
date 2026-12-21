@@ -1,0 +1,62 @@
+<h1>Zero-Knowledge Encryption Plugin</h1>
+
+<p>The <code>zero_knowledge_encryption</code> plugin encrypts selected user data columns before storage. After sign-in, users unlock their account with a personal encryption key. The application does not store this key.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/zero_knowledge_encryption</code><br>
+    <strong>Plugin key:</strong> <code>zero_knowledge_encryption</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Config file:</strong> <code>zero_knowledge_encryption.yml</code>
+</div>
+
+<h2>How it works</h2>
+
+<ul>
+    <li>On save to the database, the plugin encrypts the configured columns of the configured tables.</li>
+    <li>On read from the database, the plugin decrypts those columns with the active session key.</li>
+    <li>Protected data can be decrypted only by the original user during an active session.</li>
+    <li>On install, the plugin changes the login redirect to <code>/zero-encryption/login</code>. On uninstall, it restores the normal login redirect.</li>
+</ul>
+
+<h2>Configure protected tables and columns</h2>
+
+<p>List each table and its columns in <code>zero_knowledge_encryption.yml</code>:</p>
+
+<pre><code>zero_knowledge_encryption:
+  - content
+  - name</code></pre>
+
+<p>The included example protects the <code>name</code> and <code>content</code> columns of the <code>zero_knowledge_encryption</code> table. Change this file to protect other tables and columns.</p>
+
+<h2>Unlock the encryption key</h2>
+
+<p>After sign-in, the user is sent to <code>/zero-encryption/login</code>.</p>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Action</th></tr>
+    <tr><td><code>/zero-encryption/login</code></td><td>GET, POST</td><td>Set the user's encryption key.</td></tr>
+    <tr><td><code>/zero-encryption/sample</code></td><td>GET, POST</td><td>Example page that writes and reads encrypted data.</td></tr>
+</table>
+
+<h3>Login form fields</h3>
+
+<table>
+    <tr><th>Field</th><th>Use</th></tr>
+    <tr><td><code>encryption_key</code></td><td>The personal key. It must have at least 8 characters.</td></tr>
+    <tr><td><code>skip_encryption</code></td><td>If set, the user is sent to <code>/</code> without a key. Protected data is then not available.</td></tr>
+</table>
+
+<div class="warning">
+    The key is never stored by the application. If the user forgets the key, the encrypted data cannot be decrypted.
+</div>
+
+<h2>Service methods</h2>
+
+<table>
+    <tr><th>Method</th><th>Action</th></tr>
+    <tr><td><code>setZeroKnowledgeEncryptionKey($key)</code></td><td>Set the key for the current session.</td></tr>
+    <tr><td><code>getZeroKnowledgeEncryptionKey()</code></td><td>Read the current key.</td></tr>
+    <tr><td><code>hasZeroKnowledgeEncryptionKey()</code></td><td>Check whether a key is active.</td></tr>
+    <tr><td><code>removeZeroKnowledgeEncryptionKey()</code></td><td>Clear the key.</td></tr>
+    <tr><td><code>isZeroKnowledgeEncryptionEnabled()</code></td><td>Check whether encryption is on.</td></tr>
+</table>
