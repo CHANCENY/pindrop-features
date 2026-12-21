@@ -1,0 +1,15 @@
+{
+    "name": "simp/xvideos",
+    "description": "This pllugin provide xvideos database through api access.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "simp/php-toolkit": "v1.0"
+    },
+    "authors": [
+        {
+            "name": "Chance Nyasulu",
+            "email": "nyasuluchance6@gmail.com"
+        }
+    ]
+}

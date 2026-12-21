@@ -1,0 +1,76 @@
+{% extends "@xvideos/front/base.html.twig" %}
+{% block content %}
+<h1>API keys</h1>
+<p class="lead">Keys let your code call the API as you. Keep them secret: anyone with a key can use it until it expires or is revoked.</p>
+
+{% if status_message %}<div class="notice ok" role="status">{{ status_message }}</div>{% endif %}
+{% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+
+{% if new_token %}
+<div class="notice warn" role="status">
+  <strong>New key for "{{ new_token_name }}"</strong>
+  <div class="newkey">
+    <input type="text" id="new-key" value="{{ new_token }}" readonly onfocus="this.select()" aria-label="Your new API key">
+    <button type="button" class="btn small" onclick="var i=document.getElementById('new-key');i.select();if(navigator.clipboard){navigator.clipboard.writeText(i.value);}this.textContent='Copied';">Copy</button>
+  </div>
+  Store it somewhere safe now. We keep only a one-way hash, so it cannot be shown again. If you lose it, revoke it and create a new one.
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Create a key</h3>
+  <form method="post" action="{{ base }}/keys/create" autocomplete="off" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <div style="flex:1;min-width:200px"><label for="key-name" style="margin-top:0">Name</label>
+      <input type="text" id="key-name" name="name" required minlength="{{ min_name }}" maxlength="{{ max_name }}" placeholder="e.g. Production server"></div>
+    <div><label for="key-expiry" style="margin-top:0">Expires</label>
+      <select id="key-expiry" name="expires_in_days">
+        {% for days in expiry_options %}<option value="{{ days }}" {{ days == 90 ? 'selected' : '' }}>{{ days == 0 ? 'Never' : 'In ' ~ days ~ ' days' }}</option>{% endfor %}
+      </select></div>
+    <button type="submit" class="btn primary" style="margin:0">Create key</button>
+  </form>
+  <p class="muted small" style="margin-bottom:0">Up to {{ max_keys }} active keys. A key that never expires stays valid until you revoke it.</p>
+</div>
+
+<h2>Your keys ({{ keys|length }})</h2>
+{% if keys is empty %}
+  <div class="card muted">You have no keys yet. Create one above.</div>
+{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Key</th><th>Status</th><th>Created</th><th>Expires</th><th>Last used</th><th></th></tr></thead>
+  <tbody>
+  {% for key in keys %}
+    <tr>
+      <td>{{ key.name }}</td>
+      <td><code>{{ key.token_prefix }}&hellip;</code></td>
+      <td><span class="badge {{ key.status }}">{{ key.status }}</span></td>
+      <td>{{ key.created_at }}</td>
+      <td>{{ key.expires_at ?: 'Never' }}</td>
+      <td>{% if key.last_used_at %}{{ key.last_used_at }}{% else %}<span class="muted">Never</span>{% endif %}</td>
+      <td><div class="actions">
+        {% if key.status == 'active' %}
+        <form method="post" action="{{ base }}/keys/revoke" onsubmit="return confirm('Revoke this key? Requests using it will be rejected immediately.');">
+          <input type="hidden" name="_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ key.id }}">
+          <button type="submit" class="btn small">Revoke</button></form>
+        {% endif %}
+        <form method="post" action="{{ base }}/keys/delete" onsubmit="return confirm('Delete this key permanently?');">
+          <input type="hidden" name="_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ key.id }}">
+          <button type="submit" class="btn small danger">Delete</button></form>
+      </div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+
+<h2>Using your key</h2>
+<p class="muted">Send the key as a bearer token, plus the <code>{{ api_header }}: 1</code> header that marks the request as an API call.</p>
+<pre>curl -H "{{ api_header }}: 1" \
+     -H "Authorization: Bearer pdt_YOUR_KEY" \
+     "{{ base_url }}/api/xvideos/search?q=sunrise&amp;per_page=10"</pre>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+  <tbody>{% for e in endpoints %}<tr><td><code>{{ e[0] }}</code></td><td><code>{{ e[1] }}</code></td><td>{{ e[2] }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted small">Lists accept <code>page</code> and <code>per_page</code> (maximum 100). A <code>401</code> means the key is missing, wrong, revoked or expired.</p>
+{% endblock %}

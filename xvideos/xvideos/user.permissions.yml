@@ -1,0 +1,21 @@
+# Xvideos API access is restricted to the developer role.
+# Plugin roles do not inherit permissions, so everything a developer needs is listed here explicitly.
+# The `developer` role itself is defined by the api_auth plugin.
+
+developer:
+  can_access_xvideos_api:
+    title: 'Access the Xvideos API'
+    description: 'Call the /api/xvideos/* endpoints.'
+  db.xvideos.read:
+    title: 'Read Xvideos API data'
+    description: 'Read Xvideos records and their related metadata.'
+
+admin:
+  db.xvideos.full:
+    title: 'Full Xvideos database access'
+    description: 'Read and write Xvideos records and their related metadata (used by the CSV import).'
+
+super_admin:
+  db.xvideos.full:
+    title: 'Full Xvideos database access'
+    description: 'Read and write Xvideos records and their related metadata (used by the CSV import).'

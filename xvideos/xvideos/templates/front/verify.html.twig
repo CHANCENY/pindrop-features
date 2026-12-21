@@ -1,0 +1,18 @@
+{% extends "@xvideos/front/base.html.twig" %}
+{% block content %}
+<div class="narrow">
+  {% if ok %}
+    <h1>Email verified</h1>
+    <div class="card">
+      <div class="notice ok">Your account is active.</div>
+      <a class="btn primary" href="{{ base }}/login?message=verified">Sign in</a>
+    </div>
+  {% else %}
+    <h1>Link not valid</h1>
+    <div class="card">
+      <div class="notice err">This verification link is invalid, has expired, or was already used.</div>
+      <p>Fill in the <a href="{{ base }}/register">sign-up form</a> again with the same email address to get a new link, or <a href="{{ base }}/support">contact support</a>.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

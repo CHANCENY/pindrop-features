@@ -1,0 +1,67 @@
+<h1>Xvideos Plugin</h1>
+
+<p>The <code>xvideos</code> plugin provides an Xvideos-style video database with API access, CSV import, a listing cache, and a public client portal.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/xvideos</code><br>
+    <strong>Plugin key:</strong> <code>xvideos</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>cron</code>, <code>admin</code>, <code>api_auth</code><br>
+    <strong>Tables:</strong> <code>xvideos_videos</code>, <code>xvideos_videos_relations</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable <code>cron</code>, <code>admin</code>, <code>api_auth</code>, and then <code>xvideos</code>.</li>
+    <li>Create the tables from <code>mysql/</code> and apply the SQL files in <code>migrations/</code>.</li>
+    <li>Call the API with a bearer token that has <code>can_access_xvideos_api</code>, which the <code>developer</code> role has.</li>
+</ol>
+
+<h2>Admin pages</h2>
+
+<p>The admin sidebar has <strong>Xvideos</strong> and <strong>Xvideos Listing Cache</strong>. Both need <code>admin</code> or <code>super_admin</code>.</p>
+
+<table>
+    <tr><th>Path</th><th>Action</th></tr>
+    <tr><td><code>/admin/xvideos/csv-upload</code></td><td>Upload and import a video CSV file.</td></tr>
+    <tr><td><code>/admin/xvideos/listing-cache</code></td><td>View and configure the listing cache.</td></tr>
+</table>
+
+<h2>API routes</h2>
+
+<p>All API routes are under <code>/api/xvideos</code> and need <code>can_access_xvideos_api</code>. See <code>Xvideos.postman_collection.json</code> for request examples.</p>
+
+<table>
+    <tr><th>Path</th><th>Action</th></tr>
+    <tr><td><code>/api/xvideos/videos</code></td><td>List videos.</td></tr>
+    <tr><td><code>/api/xvideos/videos/[video_id]</code></td><td>Show one video.</td></tr>
+    <tr><td><code>/api/xvideos/search</code></td><td>Search videos.</td></tr>
+    <tr><td><code>/api/xvideos/tags</code>, <code>/performers</code>, <code>/categories</code>, <code>/channels</code></td><td>List taxonomy terms.</td></tr>
+    <tr><td><code>/api/xvideos/tags/[name]/videos</code></td><td>Videos with a tag.</td></tr>
+    <tr><td><code>/api/xvideos/performers/[name]/videos</code></td><td>Videos with a performer.</td></tr>
+    <tr><td><code>/api/xvideos/categories/[name]/videos</code></td><td>Videos in a category.</td></tr>
+    <tr><td><code>/api/xvideos/channels/[name]/videos</code></td><td>Videos in a channel.</td></tr>
+    <tr><td><code>/api/xvideos/search/tags</code>, <code>/search/performers</code>, <code>/search/categories</code>, <code>/search/channels</code></td><td>Search taxonomy terms.</td></tr>
+</table>
+
+<h2>Client portal</h2>
+
+<p>The public portal is at <code>/portal</code>. It has landing, about, support, registration, email verification, login, logout, and API key pages. The <code>FrontController</code> enforces the access rules.</p>
+
+<table>
+    <tr><th>Path</th><th>Action</th></tr>
+    <tr><td><code>/portal</code>, <code>/portal/about</code>, <code>/portal/support</code></td><td>Public pages.</td></tr>
+    <tr><td><code>/portal/register</code>, <code>/portal/verify/[token]</code>, <code>/portal/login</code>, <code>/portal/logout</code></td><td>Client account access.</td></tr>
+    <tr><td><code>/portal/keys</code>, <code>/portal/keys/create</code>, <code>/portal/keys/revoke</code>, <code>/portal/keys/delete</code></td><td>Client API keys.</td></tr>
+</table>
+
+<h2>CLI and cron</h2>
+
+<table>
+    <tr><th>Command</th><th>Action</th></tr>
+    <tr><td><code>./pindro xvideos:split</code></td><td>Split a large CSV file into chunks.</td></tr>
+    <tr><td><code>./pindro xvideos:help</code></td><td>Show command help.</td></tr>
+</table>
+
+<p>Cron definitions in <code>cron.yml</code>: <code>xvideos.csv_split</code>, <code>xvideos.csv_import</code>, and <code>xvideos.listing_cache_warm</code>. Create schedules for them in <strong>Tasks</strong> at <code>/admin/crons</code>.</p>

@@ -1,0 +1,45 @@
+{% extends "@xvideos/front/base.html.twig" %}
+{% block content %}
+<h1>Support</h1>
+<p class="lead">Questions about the API, your account or your data? Send us a message and we will reply by email.</p>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;margin-top:24px">
+  <div class="card">
+    {% if sent %}<div class="notice ok" role="status">Thanks, your message is on its way. We will reply by email.</div>{% endif %}
+    {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ base }}/support" novalidate>
+      <input type="hidden" name="_token" value="{{ csrf_token }}">
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <label for="name">Your name</label>
+      <input type="text" id="name" name="name" value="{{ form.name }}" required maxlength="100" autocomplete="name">
+      {% if errors.name is defined %}<div class="field-error">{{ errors.name }}</div>{% endif %}
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ form.email }}" required maxlength="254" autocomplete="email">
+      {% if errors.email is defined %}<div class="field-error">{{ errors.email }}</div>{% endif %}
+
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic">
+        {% for key, label in topics %}<option value="{{ key }}" {{ form.topic == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}
+      </select>
+
+      <label for="message">Message</label>
+      <textarea id="message" name="message" required minlength="20" maxlength="5000">{{ form.message }}</textarea>
+      {% if errors.message is defined %}<div class="field-error">{{ errors.message }}</div>{% endif %}
+
+      <button type="submit" class="btn primary">Send message</button>
+    </form>
+  </div>
+
+  <div>
+    <h2 style="margin-top:0">Common questions</h2>
+    <details><summary>How do I get an API key?</summary><p>Create an account, verify your email, then open <a href="{{ base }}/keys">API keys</a> and choose <em>Create key</em>. Copy it straight away; it is only shown once.</p></details>
+    <details><summary>I get a 401 response</summary><p>Every request needs two headers: <code>{{ api_header }}: 1</code> and <code>Authorization: Bearer YOUR_KEY</code>. A 401 means the key is missing, mistyped, revoked or expired.</p></details>
+    <details><summary>I get a 403 response</summary><p>Your key is valid but the account is not an API client account. Contact support and tell us the email you registered with.</p></details>
+    <details><summary>I lost my key</summary><p>Keys cannot be shown again. Revoke the old key and create a new one.</p></details>
+    <details><summary>I forgot my password</summary><p>Use <a href="/user/forgot-password">the reset page</a>. We will email you a link.</p></details>
+    <details><summary>I want my data removed</summary><p>Choose <em>Data removal or abuse report</em> in the form and include the video link.</p></details>
+  </div>
+</div>
+{% endblock %}

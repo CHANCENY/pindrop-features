@@ -1,0 +1,214 @@
+xvideos.csv_upload:
+  path: '/admin/xvideos/csv-upload'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\CsvUploadController::upload'
+  requirements:
+    _permission: ['admin', 'super_admin']
+
+xvideos.listing_cache:
+  path: '/admin/xvideos/listing-cache'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\CsvUploadController::listingCache'
+  requirements:
+    _permission: ['admin', 'super_admin']
+
+xvideos.api.videos:
+  path: '/api/xvideos/videos'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::index'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.video:
+  path: '/api/xvideos/videos/[video_id:string]'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::show'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.search:
+  path: '/api/xvideos/search'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::search'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.tags:
+  path: '/api/xvideos/tags'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::tags'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.performers:
+  path: '/api/xvideos/performers'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::performers'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.categories:
+  path: '/api/xvideos/categories'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::categories'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.channels:
+  path: '/api/xvideos/channels'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::channels'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.tag_videos:
+  path: '/api/xvideos/tags/[name:string]/videos'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::videosByTag'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.performer_videos:
+  path: '/api/xvideos/performers/[name:string]/videos'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::videosByPerformer'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.category_videos:
+  path: '/api/xvideos/categories/[name:string]/videos'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::videosByCategory'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.channel_videos:
+  path: '/api/xvideos/channels/[name:string]/videos'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::videosByChannel'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.search_tags:
+  path: '/api/xvideos/search/tags'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::searchTags'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.search_performers:
+  path: '/api/xvideos/search/performers'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::searchPerformers'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.search_categories:
+  path: '/api/xvideos/search/categories'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::searchCategories'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+xvideos.api.search_channels:
+  path: '/api/xvideos/search/channels'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\XvideosApiController::searchChannels'
+  requirements:
+    _permission: ['can_access_xvideos_api']
+
+# ── Client portal (public website). Access rules are enforced in FrontController. ──
+
+xvideos.front.landing:
+  path: '/portal'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::landing'
+  requirements: {}
+
+xvideos.front.about:
+  path: '/portal/about'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::about'
+  requirements: {}
+
+xvideos.front.support:
+  path: '/portal/support'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::support'
+  requirements: {}
+
+xvideos.front.register:
+  path: '/portal/register'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::register'
+  requirements: {}
+
+xvideos.front.verify:
+  path: '/portal/verify/[token:string]'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::verify'
+  requirements: {}
+
+xvideos.front.login:
+  path: '/portal/login'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::login'
+  requirements: {}
+
+xvideos.front.logout:
+  path: '/portal/logout'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::logout'
+  requirements: {}
+
+xvideos.front.keys:
+  path: '/portal/keys'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keys'
+  requirements: {}
+
+xvideos.front.keys_create:
+  path: '/portal/keys/create'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keysCreate'
+  requirements: {}
+
+xvideos.front.keys_revoke:
+  path: '/portal/keys/revoke'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keysRevoke'
+  requirements: {}
+
+xvideos.front.keys_delete:
+  path: '/portal/keys/delete'
+  methods: ['POST']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\FrontController::keysDelete'
+  requirements: {}

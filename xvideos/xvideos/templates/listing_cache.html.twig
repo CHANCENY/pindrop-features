@@ -1,0 +1,67 @@
+{% extends 'templates/base.twig' %}
+
+{% block title %}Listing cache rules{% endblock %}
+
+{% block head %}
+
+    <link rel="stylesheet" href="{{ plugin_asset('xvideos', 'css', 'xvideos.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<main class="lc">
+    <h1>Listing cache rules</h1>
+    <p class="lc-sub">Rules tell the prewarm task which listing pages to cache.</p>
+
+    {% if message %}
+        <p class="lc-alert" role="status">{{ message }}</p>
+    {% endif %}
+
+    <div class="lc-card">
+        <h2>Add a rule</h2>
+        {{ form_html|raw }}
+        <p class="lc-help">
+            Type <code>videos</code> warms the main listing.
+            A taxonomy type with no name warms the taxonomy list.
+            A taxonomy type with a name warms the videos for that name.
+        </p>
+    </div>
+
+    <h2>Saved rules</h2>
+    {% if rules is empty %}
+        <div class="lc-empty">No rules saved yet.</div>
+    {% else %}
+        <div class="lc-table-wrap">
+            <table class="lc-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Name</th>
+                        <th>Pages</th>
+                        <th>Per page</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rule in rules %}
+                        <tr>
+                            <td>{{ rule.type }}</td>
+                            <td>{{ rule.name }}</td>
+                            <td>{{ rule.page_from }} to {{ rule.page_to }}</td>
+                            <td>{{ rule.per_page }}</td>
+                            <td>
+                                <form method="post" action="{{ request.requestUri }}" onsubmit="return confirm('Delete this rule?');">
+                                    <input type="hidden" name="action" value="delete_rule">
+                                    <input type="hidden" name="rule_index" value="{{ loop.index0 }}">
+                                    <button type="submit" class="lc-btn lc-btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}

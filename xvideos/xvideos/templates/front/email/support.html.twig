@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><body style="font-family:Arial,Helvetica,sans-serif;color:#1c1f26">
+<h3 style="margin:0 0 12px">{{ topic }}</h3>
+<table cellpadding="4" style="font-size:14px">
+<tr><td><strong>From</strong></td><td>{{ form.name }} &lt;{{ form.email }}&gt;</td></tr>
+{% if user_id %}<tr><td><strong>Account</strong></td><td>user #{{ user_id }}</td></tr>{% endif %}
+<tr><td><strong>IP</strong></td><td>{{ ip }}</td></tr>
+</table>
+<hr style="border:0;border-top:1px solid #ddd;margin:16px 0">
+<div style="white-space:pre-wrap;font-size:15px">{{ form.message }}</div>
+<hr style="border:0;border-top:1px solid #ddd;margin:16px 0">
+<p style="font-size:12px;color:#777">Sent from the {{ brand }} support form. Reply to answer the sender.</p>
+</body></html>

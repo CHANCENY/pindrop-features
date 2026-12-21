@@ -1,0 +1,14 @@
+{% extends "@xvideos/front/base.html.twig" %}
+{% block content %}
+<h1>About us</h1>
+<p class="lead">{{ brand }} gives developers a clean, searchable way to work with video metadata, without building and hosting a database of their own.</p>
+
+<div class="card" style="margin-top:24px">
+  <h2 style="margin-top:0">What we do</h2>
+  <p>We maintain a metadata catalogue and expose it through a small JSON API. You search it by title, tag, performer, category or channel, page through results, and get back the fields you need to build your own product on top.</p>
+  <h2>How we run the service</h2>
+  <p>Access is by personal API key. You create keys yourself, give them an expiry, and revoke them at any time. Keys are stored only as a one-way hash, so we cannot show you a key again after you create it.</p>
+  <h2>Who it is for</h2>
+  <p>Adult-oriented content is part of this catalogue, so accounts are for people aged 18 or older. If you have a question, a problem, or a data-removal request, <a href="{{ base }}/support">contact support</a>.</p>
+</div>
+{% endblock %}
