@@ -1,0 +1,52 @@
+<h1>Dev Console Plugin</h1>
+
+<p>The <code>dev_console</code> plugin adds <code>./pindro tinker</code>, an interactive PHP shell based on PsySH. The shell starts with the application service container loaded.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/dev_console</code><br>
+    <strong>Plugin key:</strong> <code>dev_console</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Routes:</strong> none<br>
+    <strong>Database tables:</strong> none
+</div>
+
+<h2>Install</h2>
+
+<p>PsySH is a Composer package. Install it in the project root, then install and enable the plugin:</p>
+
+<pre><code>cd /path/to/pindrop
+composer require --dev psy/psysh
+./pindro plugin:install dev_console
+./pindro plugin:enable dev_console</code></pre>
+
+<p>Drop <code>--dev</code> if you want <code>tinker</code> in production. Read the safety notes first.</p>
+
+<h2>Usage</h2>
+
+<pre><code>./pindro tinker</code></pre>
+
+<p>When the shell opens, these variables are available:</p>
+
+<table>
+    <tr><th>Variable</th><th>Value</th></tr>
+    <tr><td><code>$container</code></td><td>The application service container.</td></tr>
+    <tr><td><code>$db</code></td><td>The <code>DatabaseService</code>, if the container can resolve it.</td></tr>
+</table>
+
+<p>Examples:</p>
+
+<pre><code>$db-&gt;table('qa_questions')-&gt;count();
+$container-&gt;get('qa.question')-&gt;find(1);</code></pre>
+
+<p>Type <code>exit</code> or press Ctrl+D to leave the shell. If the container cannot be resolved, the shell still opens as a plain PHP shell and warns that the two variables are not set.</p>
+
+<h2>Safety notes</h2>
+
+<div class="warning">
+    Every line you type runs for real against real data. Anyone who can run <code>./pindro tinker</code> can do anything PHP can do on the server, including direct database changes. The database permission guard does not apply to this shell.
+</div>
+
+<ul>
+    <li>When <code>APP_ENV=production</code>, the command shows a warning and asks you to type <code>yes</code> before the shell opens.</li>
+    <li>The plugin adds no HTTP route. Pindrop's CLI bootstrap exits for non-CLI requests, so the command cannot be reached from a browser.</li>
+</ul>
