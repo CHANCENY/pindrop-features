@@ -1,0 +1,64 @@
+<h1>Pig Farmer Records Plugin</h1>
+
+<p>The <code>pig_farmer</code> plugin manages pig records, health records, feeding logs, finances, and analytics for a pig farm. It adds a <strong>Farm Panel</strong> section to the admin sidebar.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/pig_farmer</code><br>
+    <strong>Plugin key:</strong> <code>pig_farmer</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Schema file:</strong> <code>mysql/schema.sql</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable the plugin.</li>
+    <li>Create the tables from <code>mysql/schema.sql</code>.</li>
+    <li>Open <strong>Farm Panel</strong> in the admin sidebar, or go to <code>/admin/pig-farmer</code>.</li>
+</ol>
+
+<h2>Admin pages</h2>
+
+<p>The routes accept <code>can_manage_pig_farmer</code> or <code>can_administer_settings</code>, unless another permission is shown.</p>
+
+<table>
+    <tr><th>Path</th><th>Page</th><th>Permission</th></tr>
+    <tr><td><code>/admin/pig-farmer</code></td><td>Dashboard.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/home</code></td><td>Home page. Also accepts <code>can_view_pig_farmer</code>.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/pigs</code></td><td>List pigs.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/pigs/add</code></td><td>Add a pig.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/pigs/[id]/edit</code></td><td>Edit a pig.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/pigs/[id]/delete</code></td><td>Delete a pig. POST only.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/health-records/[pigId]</code></td><td>List health records for a pig.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/health-records/[pigId]/add</code></td><td>Add a health record.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/health-records/add</code></td><td>Add health records in bulk.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/feeding-logs/[pigId]</code></td><td>List feeding logs for a pig.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/feeding-logs/[pigId]/add</code></td><td>Add a feeding log.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/feeding-logs/add</code></td><td>Add feeding logs in bulk.</td><td><code>can_manage_pig_farmer</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/finances</code></td><td>List finance records.</td><td><code>can_manage_pig_farmer_finances</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/finances/add</code></td><td>Add a finance record.</td><td><code>can_manage_pig_farmer_finances</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/finances/[id]/edit</code></td><td>Edit a finance record.</td><td><code>can_manage_pig_farmer_finances</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/finances/[id]/delete</code></td><td>Delete a finance record. POST only.</td><td><code>can_manage_pig_farmer_finances</code></td></tr>
+    <tr><td><code>/admin/pig-farmer/analytics</code></td><td>Analytics and reports. Also accepts <code>can_view_pig_farmer_analytics</code>.</td><td><code>can_manage_pig_farmer</code></td></tr>
+</table>
+
+<h2>Services</h2>
+
+<table>
+    <tr><th>Service</th><th>Class</th><th>Use</th></tr>
+    <tr><td><code>PigManager</code></td><td><code>PigManager</code></td><td>Pig records.</td></tr>
+    <tr><td><code>HealthRecordManager</code></td><td><code>HealthRecordManager</code></td><td>Health records.</td></tr>
+    <tr><td><code>FeedingLogManager</code></td><td><code>FeedingLogManager</code></td><td>Feeding logs.</td></tr>
+    <tr><td><code>FinanceManager</code></td><td><code>FinanceManager</code></td><td>Finance records.</td></tr>
+</table>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td><code>can_manage_pig_farmer</code></td><td>Manage pigs, health records, and feeding logs.</td></tr>
+    <tr><td><code>can_manage_pig_farmer_finances</code></td><td>Manage financial records.</td></tr>
+    <tr><td><code>can_view_pig_farmer</code></td><td>View the home page.</td></tr>
+    <tr><td><code>can_view_pig_farmer_analytics</code></td><td>View analytics and reports.</td></tr>
+    <tr><td><code>db.pig_farmer.full</code></td><td>Full access to all pig farmer tables.</td></tr>
+</table>
