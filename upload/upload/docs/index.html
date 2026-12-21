@@ -1,0 +1,62 @@
+<h1>File Upload Plugin</h1>
+
+<p>The <code>upload</code> plugin handles file uploads and file removal. It validates the file and stores it through the <code>FileSystem</code> service.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/upload</code><br>
+    <strong>Plugin key:</strong> <code>upload</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Menu entry:</strong> none
+</div>
+
+<h2>Routes</h2>
+
+<table>
+    <tr><th>Path</th><th>Method</th><th>Action</th></tr>
+    <tr><td><code>/pindrop/uploads/files</code></td><td>POST</td><td>Upload one file.</td></tr>
+    <tr><td><code>/pindrop/uploads/files/remove</code></td><td>POST</td><td>Remove an uploaded file.</td></tr>
+</table>
+
+<h2>Upload a file</h2>
+
+<p>Send a <code>multipart/form-data</code> POST to <code>/pindrop/uploads/files</code>.</p>
+
+<table>
+    <tr><th>Field</th><th>Required</th><th>Use</th></tr>
+    <tr><td><code>file</code></td><td>Yes</td><td>The file to upload.</td></tr>
+    <tr><td><code>field_name</code></td><td>No</td><td>The field name used for storage. Defaults to <code>upload</code>.</td></tr>
+</table>
+
+<p>Responses are JSON:</p>
+
+<pre><code>{"status": true, "data": {...}, "message": "..."}</code></pre>
+
+<table>
+    <tr><th>Status code</th><th>When</th></tr>
+    <tr><td>200</td><td>Upload succeeded.</td></tr>
+    <tr><td>400</td><td>No file, upload error, or validation failure.</td></tr>
+    <tr><td>500</td><td>An exception occurred during upload.</td></tr>
+</table>
+
+<h2>Remove a file</h2>
+
+<p>Send a POST to <code>/pindrop/uploads/files/remove</code> with these fields:</p>
+
+<table>
+    <tr><th>Field</th><th>Required</th><th>Use</th></tr>
+    <tr><td><code>file_id</code></td><td>Yes</td><td>The numeric file ID or the file UUID.</td></tr>
+    <tr><td><code>field_name</code></td><td>No</td><td>Defaults to <code>upload</code>.</td></tr>
+</table>
+
+<p>The controller loads the file by numeric ID or by UUID. It returns <code>404</code> when the file does not exist.</p>
+
+<h2>Service methods</h2>
+
+<table>
+    <tr><th>Method</th><th>Action</th></tr>
+    <tr><td><code>handleUpload</code></td><td>Validate and store an upload.</td></tr>
+    <tr><td><code>removeFile</code></td><td>Remove a stored file.</td></tr>
+    <tr><td><code>getFilesByUser</code></td><td>List files owned by a user.</td></tr>
+    <tr><td><code>getFilesByEntity</code></td><td>List files attached to an entity.</td></tr>
+    <tr><td><code>getFileByUuid</code></td><td>Find one file by UUID.</td></tr>
+</table>
