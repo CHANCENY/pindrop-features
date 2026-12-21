@@ -1,0 +1,61 @@
+<h1>Cron Plugin</h1>
+
+<p>The cron plugin adds the task scheduler, the task admin pages, the cron CLI commands, and the hooks other plugins use to register scheduled work.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/cron</code><br>
+    <strong>Plugin key:</strong> <code>cron</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Tables:</strong> <code>schedulers</code>, <code>scheduler_jobs</code>, <code>scheduler_logs</code>
+</div>
+
+<h2>Admin pages</h2>
+
+<p>Open <strong>Tasks</strong> in the admin sidebar, or go to <code>/admin/crons</code>. These routes require <code>can_administer_settings</code> or <code>can_administer_plugins</code>. The logs route also accepts <code>can_view_reports</code>.</p>
+
+<table>
+    <tr><th>Route</th><th>Path</th><th>Purpose</th></tr>
+    <tr><td><code>cron.dashboard</code></td><td><code>/admin/crons</code></td><td>Show the scheduler dashboard.</td></tr>
+    <tr><td><code>cron.create</code></td><td><code>/admin/crons/create</code></td><td>Create a job.</td></tr>
+    <tr><td><code>cron.create.schedule</code></td><td><code>/admin/crons/schedule/create</code></td><td>Create a schedule.</td></tr>
+    <tr><td><code>cron.schedule.edit</code></td><td><code>/admin/crons/schedule/[id]/edit</code></td><td>Edit a schedule.</td></tr>
+    <tr><td><code>cron.schedule.delete</code></td><td><code>/admin/crons/schedule/[id]/delete</code></td><td>Delete a schedule.</td></tr>
+    <tr><td><code>cron.schedule.run</code></td><td><code>/admin/crons/schedule/[id]/run</code></td><td>Run a schedule now.</td></tr>
+    <tr><td><code>cron.schedule.logs</code></td><td><code>/admin/crons/schedule/[id]/logs</code></td><td>Show the schedule logs.</td></tr>
+</table>
+
+<h2>CLI</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>./pindro cron:run</code></td><td><code>runScheduler</code></td><td>Run the scheduler.</td></tr>
+    <tr><td><code>./pindro cron:dev-cron</code></td><td><code>deveCronRunner</code></td><td>Run the scheduler in a development loop.</td></tr>
+    <tr><td><code>./pindro cron:clear-logs</code></td><td><code>clearCronLogs</code></td><td>Delete old scheduler log rows. The command asks for confirmation.</td></tr>
+</table>
+
+<p>Start the scheduler from your system crontab, for example every minute:</p>
+
+<pre><code>* * * * * cd /path/to/pindrop &amp;&amp; ./pindro cron:run &gt;&gt; /dev/null 2&gt;&amp;1</code></pre>
+
+<div class="note">
+    The <code>cron:run</code> command can start a schedule in the background with <code>exec</code>. If PHP disables <code>exec</code>, the command reports it and does not spawn a background process.
+</div>
+
+<h2>Add scheduled work from a plugin</h2>
+
+<ol>
+    <li>Declare a cron definition class in <code>cron.yml</code>.</li>
+    <li>Implement a cron subscriber with a definition key and a <code>runSchedules()</code> method.</li>
+    <li>Register the subscriber in <code>cron.subscriber.yml</code>.</li>
+    <li>Open <strong>Tasks</strong> and create a schedule that points at the subscriber.</li>
+</ol>
+
+<p>See <code>src/Plugin/CronDefinition/DefaultCronDefinition.php</code> and <code>src/Plugin/Subscriber/DefaultScheduleSubscriber.php</code> for working examples.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Access</th></tr>
+    <tr><td><code>can_manage_cron</code></td><td>Create, edit, delete, and run cron schedules. Given to <code>super_admin</code> and <code>admin</code>.</td></tr>
+    <tr><td><code>db.cron.read</code> / <code>db.cron.write</code> / <code>db.cron.delete</code> / <code>db.cron.full</code></td><td>Table access to <code>schedulers</code>, <code>scheduler_jobs</code>, and <code>scheduler_logs</code>.</td></tr>
+</table>

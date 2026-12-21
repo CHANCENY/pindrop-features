@@ -1,4 +1,4 @@
 cron.default:
   name: "Cron CLI commands"
-  script: "modules/contrib/cron/cli/default.php"
+  script: "[PLUGIN_PATH]/cli/default.php"
   status: true
