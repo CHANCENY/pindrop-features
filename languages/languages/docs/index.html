@@ -1,0 +1,58 @@
+<h1>Languages Support Plugin</h1>
+
+<p>The <code>languages</code> plugin adds language switching for site pages. It stores the default language and rewrites the current path with a language prefix.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/languages</code><br>
+    <strong>Plugin key:</strong> <code>languages</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Settings class:</strong> <code>LanguageSupport</code> (service <code>language.support.service</code>)
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable the plugin.</li>
+    <li>The <code>language.support.service</code> service loads automatically through the <code>languages</code> tag in <code>services.yml</code>.</li>
+</ol>
+
+<h2>Routes</h2>
+
+<table>
+    <tr><th>Route</th><th>Path</th><th>Method</th><th>Action</th></tr>
+    <tr><td><code>languages.switcher</code></td><td><code>/internal/lang/switch</code></td><td>POST</td><td>Change the language and return the new path.</td></tr>
+    <tr><td><code>languages.default</code></td><td><code>/internal/lang/support/default</code></td><td>GET</td><td>Return the default language.</td></tr>
+</table>
+
+<h2>Switch the language</h2>
+
+<p>Send a JSON body to <code>/internal/lang/switch</code> with these fields:</p>
+
+<table>
+    <tr><th>Field</th><th>Type</th><th>Use</th></tr>
+    <tr><td><code>lang</code></td><td>string</td><td>The language code to use, for example <code>en</code>.</td></tr>
+    <tr><td><code>path</code></td><td>string</td><td>The current page path. Optional.</td></tr>
+</table>
+
+<pre><code>{"lang": "fr", "path": "/about"}</code></pre>
+
+<p>The response has the shape <code>{"success": true, "lang": "...", "path": "..."}</code>.</p>
+
+<ul>
+    <li>If the first part of <code>path</code> is a known language code, the plugin replaces it with the new code.</li>
+    <li>If the first part is not a language code, the plugin adds the new code to the front of the path.</li>
+    <li>If <code>path</code> is empty, the response path is empty.</li>
+</ul>
+
+<h2>Permissions</h2>
+
+<p>Both routes accept a user with any one of these permissions: <code>can_manage_own_profile</code>, <code>can_view_public_content</code>, <code>can_create_content</code>, or <code>can_access_admin_panel</code>.</p>
+
+<h2>Service methods</h2>
+
+<table>
+    <tr><th>Method</th><th>Action</th></tr>
+    <tr><td><code>setDefaultLanguage($lang)</code></td><td>Set the stored default language.</td></tr>
+    <tr><td><code>getDefaultLanguage()</code></td><td>Read the stored default language.</td></tr>
+    <tr><td><code>getLanguage($code)</code></td><td>Resolve a language code to its language data.</td></tr>
+</table>
