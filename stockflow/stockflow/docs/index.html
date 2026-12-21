@@ -1,0 +1,73 @@
+<h1>Stockflow Plugin</h1>
+
+<p>Stockflow adds commerce operations: products, inventory, orders, purchasing, suppliers, customers, payments, shipping, taxes, discounts, and store settings.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/stockflow</code><br>
+    <strong>Plugin key:</strong> <code>stockflow</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Schema file:</strong> <code>mysql/ecommerce-schema.sql</code><br>
+    <strong>CLI command file:</strong> <code>cli/default.php</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Run <code>./pindro plugin:install stockflow</code> and <code>./pindro plugin:enable stockflow</code>.</li>
+    <li>Run <code>./pindro db:schema:create</code> and select <strong>ALL</strong>. The SQL file has many tables. The schema handler skips tables that already exist.</li>
+    <li>Open <code>/stockflow</code>.</li>
+</ol>
+
+<p>Run <code>db:schema:create</code> again after a Stockflow update so new tables, such as <code>api_tokens</code> and <code>checkout_idempotency</code>, are created.</p>
+
+<h2>Admin pages</h2>
+
+<p>The Stockflow menu group contains the dashboard, inventory, products, orders, and other areas. Most pages need <code>can_manage_stockflow</code>. The dashboard, order list, order view, and payments list accept <code>can_access_stockflow</code>.</p>
+
+<table>
+    <tr><th>Path</th><th>Area</th></tr>
+    <tr><td><code>/stockflow</code>, <code>/stockflow/dashboard</code></td><td>Dashboard.</td></tr>
+    <tr><td><code>/stockflow/inventory</code>, <code>/inventory/adjust</code></td><td>Inventory list and stock adjustment.</td></tr>
+    <tr><td><code>/stockflow/products</code>, <code>/manage</code>, <code>/edit</code>, <code>/delete</code>, <code>/variants</code></td><td>Products and variants.</td></tr>
+    <tr><td><code>/stockflow/orders</code>, <code>/create</code>, <code>/view</code>, <code>/edit</code>, <code>/delete</code></td><td>Orders, including manual orders.</td></tr>
+    <tr><td><code>/stockflow/orders/payment-request</code>, <code>/invoice</code>, <code>/invoice/pdf</code>, <code>/manual-payment</code></td><td>Order payment requests, invoices, and manual payments.</td></tr>
+    <tr><td><code>/stockflow/payments</code>, <code>/edit</code>, <code>/delete</code>, <code>/receive</code>, <code>/reconcile</code></td><td>Payments.</td></tr>
+    <tr><td><code>/stockflow/purchasing</code>, <code>/create</code>, <code>/edit</code>, <code>/receive</code></td><td>Purchase orders.</td></tr>
+    <tr><td><code>/stockflow/suppliers</code>, <code>/customers</code></td><td>Suppliers and customers.</td></tr>
+    <tr><td><code>/stockflow/shipping</code>, <code>/taxes</code>, <code>/discounts</code>, <code>/payment-methods</code></td><td>Shipping methods, taxes, discounts, and payment methods.</td></tr>
+    <tr><td><code>/stockflow/settings</code>, <code>/api-tokens</code></td><td>Store settings and API tokens.</td></tr>
+</table>
+
+<h2>Storefront API</h2>
+
+<p>These routes have no route permission. The API checks its own token.</p>
+
+<table>
+    <tr><th>Path</th><th>Method</th><th>Action</th></tr>
+    <tr><td><code>/api/stockflow/v1/scan</code></td><td>POST</td><td>Scan endpoint.</td></tr>
+    <tr><td><code>/api/stockflow/v1/checkout-options</code></td><td>GET</td><td>Return available checkout options.</td></tr>
+    <tr><td><code>/api/stockflow/v1/checkout/review</code>, <code>/api/stockflow/v1/checkout</code></td><td>POST</td><td>Review a checkout.</td></tr>
+    <tr><td><code>/api/stockflow/v1/checkout/confirm</code></td><td>POST</td><td>Confirm a checkout.</td></tr>
+</table>
+
+<p><code>/stockflow/pay</code> is the public customer payment link page.</p>
+
+<h2>CLI</h2>
+
+<pre><code>./pindro stockflow:products:dummyjson [count] [variants] [skip] [seed] [commit] [help]</code></pre>
+
+<p>Imports sample products from DummyJSON. Without <code>commit</code>, the command does a dry run. It needs FakerPHP.</p>
+
+<h2>Payments</h2>
+
+<p>Payment methods are declared in <code>payments.yml</code>. Gateways in <code>src/Payment/</code> include Authorize.Net and Airtel Money. <code>PaymentMethodRegistry</code> loads the methods, validates a charge, and checks whether a method is offline or supports a currency.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td><code>can_access_stockflow</code></td><td>View Stockflow pages.</td></tr>
+    <tr><td><code>can_manage_stockflow</code></td><td>Create, update, and manage commerce records.</td></tr>
+    <tr><td><code>db.stockflow.read</code> / <code>.write</code></td><td>Table read or write access for staff roles.</td></tr>
+    <tr><td><code>db.stockflow.storefront</code></td><td>Storefront access for the <code>customer</code> role and signed-in users. Includes product reads and order, customer, payment, and inventory writes.</td></tr>
+</table>

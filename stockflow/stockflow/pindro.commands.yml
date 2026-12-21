@@ -1,0 +1,4 @@
+stockflow.cli:
+  name: "Stockflow CLI commands"
+  script: "[PLUGIN_PATH]/cli/default.php"
+  status: true
