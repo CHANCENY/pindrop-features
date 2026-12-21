@@ -1,0 +1,82 @@
+<h1>Push Notification Plugin</h1>
+
+<p>The push notification plugin sends browser push notifications. It stores each user's browser subscription, creates VAPID keys, and lets an admin set the notification icon, title, sound, and vibration.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/push_notification</code><br>
+    <strong>Plugin key:</strong> <code>push_notification</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Tables:</strong> <code>push_notification_user_allowed</code>, <code>push_notifications</code><br>
+    <strong>Schema file:</strong> <code>modules/contrib/push_notification/mysql/push_notification.sql</code>
+</div>
+
+<h2>Routes</h2>
+
+<p>These routes use the spelling <code>notifiction</code>. Keep this spelling when you call them.</p>
+
+<table>
+    <tr><th>Route</th><th>Path</th><th>Methods</th><th>Purpose</th></tr>
+    <tr><td><code>push_notification.token</code></td><td><code>/push/notifiction/vapid/token</code></td><td>GET</td><td>Return the VAPID public key for the current user. Create the key pair if it does not exist.</td></tr>
+    <tr><td><code>push_notification.user.setting.save</code></td><td><code>/push/notifiction/settings/user</code></td><td>GET, POST, PUT</td><td>Save the browser subscription for the current user.</td></tr>
+    <tr><td><code>push_notification.settings</code></td><td><code>/push/notifiction/settings/configurations</code></td><td>GET</td><td>Return the module settings, the login state, the subscribe link, and the subscription state.</td></tr>
+    <tr><td><code>push_notification.testing</code></td><td><code>/push/notifiction/testing</code></td><td>GET</td><td>Send a test notification to the current user, then redirect to <code>/</code>.</td></tr>
+</table>
+
+<div class="note">
+    The token, save, and settings routes accept any of these permissions: <code>can_manage_own_profile</code>, <code>can_view_public_content</code>, <code>can_access_admin_panel</code>, <code>can_manage_push_notifications</code>. The test route accepts <code>can_administer_settings</code> or <code>can_manage_push_notifications</code>.
+</div>
+
+<h2>Settings</h2>
+
+<p>Open the module settings in the admin panel. The settings class is <code>PushNotificationSetting</code> and the settings key is <code>push_notification.settings</code>. The form has these fields:</p>
+
+<table>
+    <tr><th>Field</th><th>Purpose</th><th>Limit</th></tr>
+    <tr><td><code>is_enabled</code></td><td>Turn push notifications on or off.</td><td>Checkbox</td></tr>
+    <tr><td><code>icon_path</code></td><td>Notification icon. The file is saved to <code>public://icon/icon.&lt;ext&gt;</code>.</td><td>PNG only, maximum 1 MB</td></tr>
+    <tr><td><code>subscribe_tcs</code></td><td>Terms and conditions file. The file is saved to <code>public://tcs/</code>.</td><td>PDF only, maximum 5 MB</td></tr>
+    <tr><td><code>title</code></td><td>Default notification title.</td><td>Text</td></tr>
+    <tr><td><code>url</code></td><td>Link that opens when a user clicks the notification.</td><td>Text</td></tr>
+    <tr><td><code>push_sound</code></td><td>Play a sound with the notification.</td><td>Checkbox</td></tr>
+    <tr><td><code>vibration</code></td><td>Vibrate on supported devices.</td><td>Checkbox</td></tr>
+</table>
+
+<p>The settings form has a <strong>Test push notification</strong> link. It calls the test route.</p>
+
+<div class="warning">
+    If an upload is too large or has a wrong file type, the settings class shows an error message. It then keeps the old icon value.
+</div>
+
+<h2>Tables</h2>
+
+<table>
+    <tr><th>Table</th><th>Columns</th><th>Purpose</th></tr>
+    <tr><td><code>push_notification_user_allowed</code></td><td><code>id</code>, <code>user_id</code>, <code>google_json</code>, <code>public_key</code>, <code>private_key</code>, <code>created_at</code></td><td>One row for each user. Holds the VAPID key pair and the browser subscription.</td></tr>
+    <tr><td><code>push_notifications</code></td><td><code>id</code>, <code>uid</code>, <code>content_json</code>, <code>created_at</code></td><td>Queue and history of notifications for each user.</td></tr>
+</table>
+
+<p><code>user_id</code> and <code>uid</code> reference <code>users(id)</code> with <code>ON DELETE CASCADE</code>. <code>user_id</code> is unique.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Access</th></tr>
+    <tr><td><code>can_manage_push_notifications</code></td><td>Configure and send push notifications. Given to <code>super_admin</code> and <code>admin</code>.</td></tr>
+    <tr><td><code>db.push_notification.full</code></td><td>Full table access to both tables. Given to <code>super_admin</code> and <code>admin</code>.</td></tr>
+    <tr><td><code>db.push_notification.read</code> / <code>db.push_notification.write</code></td><td>Read the tables, or insert and update subscriptions and notifications. Given to <code>moderator</code>.</td></tr>
+    <tr><td><code>db.push_notification.own.read</code> / <code>db.push_notification.own.write</code></td><td>Read or change the user's own subscription row. Given to <code>user</code>. <code>anonymous</code> gets <code>own.write</code>.</td></tr>
+</table>
+
+<h2>Setup steps</h2>
+
+<ol>
+    <li>Install the module. Import <code>mysql/push_notification.sql</code> if the installer does not create the tables.</li>
+    <li>Give <code>can_manage_push_notifications</code> to the admin roles that need it.</li>
+    <li>Open the module settings and set the icon, title, URL, sound, and vibration options.</li>
+    <li>Make sure a logged-in user opens the site with HTTPS. The browser asks for notification permission.</li>
+    <li>Use the <strong>Test push notification</strong> link to send a test message.</li>
+</ol>
+
+<div class="note">
+    The plugin serves the service worker and subscribe page from <code>modules/push_notification/subscribe</code>. The configuration response returns the subscribe link <code>/modules/push_notification/subscribe</code>.
+</div>
