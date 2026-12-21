@@ -1,0 +1,61 @@
+<h1>Mailbox Plugin</h1>
+
+<p>The <code>mailbox</code> plugin adds an IMAP webmail client to the admin panel. You can browse folders, read, reply, forward, compose, move, copy, and delete mail, and work with attachments.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/mailbox</code><br>
+    <strong>Plugin key:</strong> <code>mailbox</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Table:</strong> <code>mailbox_messages</code><br>
+    <strong>Settings class:</strong> <code>MailboxSettings</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable the plugin.</li>
+    <li>Create the table from <code>mysql/mailbox_messages.sql</code>.</li>
+    <li>Open the settings page and enter the IMAP account details.</li>
+    <li>Open the mailbox at <code>/admin/mailbox</code>.</li>
+</ol>
+
+<div class="warning">
+    <code>can_use_mailbox</code> is given to <code>super_admin</code> only by default. It gives access to the contents of the mailbox account. Grant it with care.
+</div>
+
+<h2>Routes</h2>
+
+<table>
+    <tr><th>Path</th><th>Method</th><th>Action</th></tr>
+    <tr><td><code>/admin/mailbox</code></td><td>GET</td><td>Open the mailbox page.</td></tr>
+    <tr><td><code>/admin/mailbox/api/folders</code></td><td>GET</td><td>List IMAP folders.</td></tr>
+    <tr><td><code>/admin/mailbox/api/messages</code></td><td>GET</td><td>List cached messages in a folder.</td></tr>
+    <tr><td><code>/admin/mailbox/api/message</code></td><td>GET</td><td>Read one message.</td></tr>
+    <tr><td><code>/admin/mailbox/api/attachment</code></td><td>GET</td><td>Download one attachment.</td></tr>
+    <tr><td><code>/admin/mailbox/api/token</code></td><td>GET</td><td>Get a request token for mail actions.</td></tr>
+    <tr><td><code>/admin/mailbox/api/action</code></td><td>POST</td><td>Run a mail action such as flag, move, copy, delete, or folder changes.</td></tr>
+    <tr><td><code>/admin/mailbox/api/send</code></td><td>POST</td><td>Send a message.</td></tr>
+</table>
+
+<h2>Cron sync</h2>
+
+<p>A cron subscriber syncs the watched folder and caches message headers in <code>mailbox_messages</code>. Create a schedule in <strong>Tasks</strong> at <code>/admin/crons</code>, or run the cron command directly.</p>
+
+<h2>Signals</h2>
+
+<table>
+    <tr><th>Signal</th><th>When it is emitted</th></tr>
+    <tr><td><code>mailbox.message.received</code></td><td>A sync finds a new message in the watched folder.</td></tr>
+    <tr><td><code>mailbox.sync.failed</code></td><td>A sync cannot reach or log in to the mail server.</td></tr>
+</table>
+
+<p>Wire these signals to slots at <code>/admin/signals</code>.</p>
+
+<h2>Classes</h2>
+
+<ul>
+    <li><code>MailboxManager</code> connects to IMAP and manages folders, messages, flags, moves, and attachments.</li>
+    <li><code>ImapClient</code> and the files in <code>src/Imap/</code> implement the IMAP connection and MIME parsing.</li>
+    <li><code>Crypto</code> protects stored account credentials.</li>
+    <li><code>MailboxRequestGuard</code> checks the request token and permission for mail actions.</li>
+</ul>
