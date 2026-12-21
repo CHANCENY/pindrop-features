@@ -1808,7 +1808,6 @@ class CommerceStoreController extends ControllerBase
             }
 
         } catch (Exception $e) {
-            dd($e);
             return $this->renderTwig("@commerce_store/store/order_edit.twig", [
                 'store' => $store ?? null,
                 'order' => $order ?? null,

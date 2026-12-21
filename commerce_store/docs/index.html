@@ -1,0 +1,59 @@
+<h1>Commerce Store Plugin</h1>
+
+<p>The <code>commerce_store</code> plugin adds store management to Pindrop: stores, products and variations, orders, checkout, payments, shipping, and store staff.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/commerce_store</code><br>
+    <strong>Plugin key:</strong> <code>commerce_store</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Tables:</strong> <code>commerce_store</code>, <code>commerce_products</code>, and other <code>commerce_*</code> tables in <code>mysql/</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable the plugin.</li>
+    <li>Create the tables from the SQL files in <code>mysql/</code>.</li>
+    <li>Give users the <code>store_owner</code> or <code>store_manager</code> role, or grant store permissions directly.</li>
+</ol>
+
+<h2>Admin pages</h2>
+
+<p>Open <strong>Store</strong> in the admin sidebar, or go to <code>/admin/com/store</code>.</p>
+
+<table>
+    <tr><th>Area</th><th>Paths</th><th>Purpose</th></tr>
+    <tr><td>Dashboard</td><td><code>/admin/com/store</code></td><td>Store overview and statistics.</td></tr>
+    <tr><td>Settings</td><td><code>/admin/com/store/settings</code></td><td>Store settings.</td></tr>
+    <tr><td>Products</td><td><code>/admin/com/store/products</code>, <code>/create</code>, <code>/[id]/edit</code>, <code>/[id]/view</code>, <code>/[id]/delete</code></td><td>List, create, edit, view, and delete products.</td></tr>
+    <tr><td>Import</td><td><code>/admin/com/store/products/imports</code></td><td>Import products.</td></tr>
+    <tr><td>Variations</td><td><code>/admin/com/store/products/[id]/variations</code></td><td>List, create, edit, view, and delete variations and variation attributes.</td></tr>
+    <tr><td>Orders</td><td><code>/admin/com/store/orders</code></td><td>List, view, edit, print, invoice, export, and cancel orders.</td></tr>
+    <tr><td>Order payments</td><td><code>/admin/com/store/orders/payments/[id]</code></td><td>View payments and payment options for an order.</td></tr>
+    <tr><td>Checkout</td><td><code>/order/checkout/[id]/[step]</code></td><td>Run the checkout workflow steps.</td></tr>
+    <tr><td>Shop</td><td><code>/products</code></td><td>Public product list for shoppers.</td></tr>
+</table>
+
+<h2>Checkout and payments</h2>
+
+<p>The checkout workflow is declared in <code>checkout.steps.yml</code> and <code>checkout.workflow.yml</code>. The steps are billing, shipping, and payment. Each step has its own class under <code>src/Checkout/Workflow/</code>.</p>
+
+<table>
+    <tr><th>Gateway file</th><th>Gateways</th></tr>
+    <tr><td><code>payment.gateway.yml</code></td><td><code>quote.payment.gateway</code> (Quote) and <code>purchase.order.gateway</code> (Purchase Order)</td></tr>
+    <tr><td><code>shipping.method.yml</code></td><td><code>free.shipping.method</code> (Free) and <code>standard.shipping.method</code> (Standard, with flat and weight-based pricing)</td></tr>
+</table>
+
+<p><code>src/Services/Currency.php</code> formats and converts amounts. <code>src/Order/Calculator.php</code> calculates order totals. <code>src/Plugin/Adjustment.php</code> and <code>adjustment.yml</code> define order adjustments.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td><code>can_manage_store</code></td><td>Work with store products and orders.</td></tr>
+    <tr><td><code>can_administer_store</code></td><td>Change store settings and other store administration.</td></tr>
+    <tr><td><code>can_place_orders</code></td><td>Use the checkout and order pages.</td></tr>
+    <tr><td><code>db.commerce.products.read</code> / <code>.write</code> / <code>.delete</code></td><td>Product and variation table access.</td></tr>
+    <tr><td><code>db.commerce.orders.read</code> / <code>.write</code> / <code>.delete</code></td><td>Order, customer, and payment table access.</td></tr>
+    <tr><td><code>db.commerce.full</code></td><td>Full access to all commerce tables.</td></tr>
+</table>
