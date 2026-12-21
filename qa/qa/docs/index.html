@@ -1,0 +1,80 @@
+<h1>Q&amp;A Platform Plugin</h1>
+
+<p>The <code>qa</code> plugin adds a question and answer platform. It has questions, answers, nested comments, voting, tags, bookmarks, reputation, full-text search, and SEO output.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/qa</code><br>
+    <strong>Plugin key:</strong> <code>qa</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Schema file:</strong> <code>mysql/qa_schema.sql</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable the plugin.</li>
+    <li>Create the tables from <code>mysql/qa_schema.sql</code>.</li>
+    <li>Public pages open to everyone at <code>/questions</code>.</li>
+</ol>
+
+<h2>Public pages</h2>
+
+<table>
+    <tr><th>Path</th><th>Page</th></tr>
+    <tr><td><code>/questions</code></td><td>Question list.</td></tr>
+    <tr><td><code>/questions/[slug]</code></td><td>Question view with answers and comments.</td></tr>
+    <tr><td><code>/questions/ask</code></td><td>Ask a question. Requires <code>can_qa_ask</code>.</td></tr>
+    <tr><td><code>/tags</code></td><td>Tag list.</td></tr>
+    <tr><td><code>/tag/[slug]</code></td><td>Questions with a tag.</td></tr>
+    <tr><td><code>/search</code></td><td>Full-text search.</td></tr>
+    <tr><td><code>/users/[id]</code></td><td>User profile.</td></tr>
+    <tr><td><code>/dashboard/qa</code></td><td>User dashboard with bookmarks. Requires <code>can_qa_ask</code> or <code>can_qa_answer</code>.</td></tr>
+    <tr><td><code>/questions/feed</code></td><td>RSS feed.</td></tr>
+    <tr><td><code>/sitemap-questions.xml</code></td><td>Question sitemap.</td></tr>
+</table>
+
+<h2>Participate</h2>
+
+<table>
+    <tr><th>Path</th><th>Method</th><th>Permission</th><th>Action</th></tr>
+    <tr><td><code>/questions/[id]/edit</code></td><td>GET, POST</td><td><code>can_qa_ask</code> or <code>can_qa_moderate</code></td><td>Edit a question.</td></tr>
+    <tr><td><code>/questions/[id]/answer</code></td><td>POST</td><td><code>can_qa_answer</code></td><td>Post an answer.</td></tr>
+    <tr><td><code>/answers/[id]/accept</code></td><td>POST</td><td><code>can_qa_ask</code> or <code>can_qa_answer</code></td><td>Accept an answer.</td></tr>
+    <tr><td><code>/vote/[type]/[id]</code></td><td>POST</td><td><code>can_qa_vote</code></td><td>Vote on a question or answer.</td></tr>
+    <tr><td><code>/bookmark/[id]</code></td><td>POST</td><td><code>can_qa_bookmark</code></td><td>Add or remove a bookmark.</td></tr>
+    <tr><td><code>/comment/add</code></td><td>POST</td><td><code>can_qa_comment</code></td><td>Add a comment.</td></tr>
+    <tr><td><code>/report</code></td><td>POST</td><td><code>can_qa_comment</code></td><td>Report content.</td></tr>
+</table>
+
+<h2>Admin pages</h2>
+
+<p>Users with <code>can_qa_moderate</code> see these pages in the admin sidebar: <strong>Q&amp;A Dashboard</strong>, <strong>Questions</strong>, <strong>Reports</strong>, <strong>Tags</strong>, and <strong>Import Questions</strong>.</p>
+
+<table>
+    <tr><th>Path</th><th>Action</th></tr>
+    <tr><td><code>/admin/qa</code></td><td>Moderation dashboard.</td></tr>
+    <tr><td><code>/admin/qa/questions</code></td><td>List questions. Close or delete from this page.</td></tr>
+    <tr><td><code>/admin/qa/reports</code></td><td>List reports and resolve them.</td></tr>
+    <tr><td><code>/admin/qa/tags</code></td><td>Manage tags.</td></tr>
+    <tr><td><code>/admin/qa/import</code></td><td>Import questions from a JSON file.</td></tr>
+</table>
+
+<h2>CLI import</h2>
+
+<pre><code>./pindro qa:import &lt;path/to/file.json&gt; [user_id] [username]</code></pre>
+
+<p>The command uses the same <code>ImportService</code> as the admin import page. It needs no login. The user ID and user name are optional and default to <code>0</code> and <code>Import Bot</code>.</p>
+
+<h2>Signals</h2>
+
+<p>The plugin emits <code>qa.*</code> signals, such as <code>qa.question.created</code>. The plugin works without <code>signals_slots</code>. When <code>signals_slots</code> is installed, you can wire these signals at <code>/admin/signals</code>.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td><code>can_qa_ask</code>, <code>can_qa_answer</code>, <code>can_qa_comment</code>, <code>can_qa_vote</code>, <code>can_qa_bookmark</code></td><td>Participate. Given to <code>user</code> and higher roles.</td></tr>
+    <tr><td><code>can_qa_moderate</code></td><td>Close, delete, and edit any content. Resolve reports and manage tags. Given to <code>moderator</code>, <code>admin</code>, and <code>super_admin</code>.</td></tr>
+    <tr><td><code>can_qa_manage_settings</code></td><td>Configure the Q&amp;A module. Given to <code>admin</code> and <code>super_admin</code>.</td></tr>
+    <tr><td><code>db.qa.read</code> / <code>.write</code> / <code>.moderate</code></td><td>Table access. <code>anonymous</code> gets read access only.</td></tr>
+</table>
