@@ -1,0 +1,57 @@
+<h1>Site Identity Plugin</h1>
+
+<p>The <code>site_identity</code> plugin owns the site-wide files <code>robots.txt</code>, <code>ads.txt</code>, the favicon and PWA icon set, and <code>site.webmanifest</code>. It adds an admin page to edit the text files and to generate the icon set from text or an uploaded image.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/site_identity</code><br>
+    <strong>Plugin key:</strong> <code>site_identity</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Schema file:</strong> <code>mysql/site_identity_schema.sql</code>
+</div>
+
+<h2>Install</h2>
+
+<pre><code>./pindro plugin:install site_identity
+./pindro plugin:enable site_identity
+./pindro db:schema:create</code></pre>
+
+<p>Select the site identity schema, or all schemas. Then clear the cache if the site runs in production mode.</p>
+
+<h2>Admin page</h2>
+
+<p>Open <strong>Site Identity</strong> in the admin sidebar, or go to <code>/admin/site-identity</code>. The page needs <code>can_manage_site_identity</code>.</p>
+
+<ul>
+    <li>Set the site name, brand colors, and <code>robots.txt</code> content.</li>
+    <li>Set the <code>ads.txt</code> content.</li>
+    <li>Set the <code>sitemap_url</code> value. The plugin does not know other plugins' routes, so enter the sitemap URL yourself, for example <code>/sitemap-questions.xml</code>.</li>
+    <li>Generate the icon set from short text, such as site initials, or from an uploaded image.</li>
+</ul>
+
+<h2>Public routes</h2>
+
+<table>
+    <tr><th>Path</th><th>Returns</th></tr>
+    <tr><td><code>/robots.txt</code></td><td>The robots file.</td></tr>
+    <tr><td><code>/ads.txt</code></td><td>The ads file.</td></tr>
+    <tr><td><code>/site.webmanifest</code></td><td>The web app manifest.</td></tr>
+    <tr><td><code>/favicon.svg</code>, <code>/favicon.ico</code>, <code>/favicon-96x96.png</code>, <code>/apple-touch-icon.png</code></td><td>Generated icon files.</td></tr>
+    <tr><td><code>/icons/[size]</code></td><td>An icon of the requested size.</td></tr>
+</table>
+
+<p>Add these tags to the <code>&lt;head&gt;</code> of your site layout:</p>
+
+<pre><code>&lt;link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" /&gt;
+&lt;link rel="icon" type="image/svg+xml" href="/favicon.svg" /&gt;
+&lt;link rel="shortcut icon" href="/favicon.ico" /&gt;
+&lt;link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" /&gt;
+&lt;link rel="manifest" href="/site.webmanifest" /&gt;</code></pre>
+
+<h2>Requirements and limits</h2>
+
+<ul>
+    <li>Icon generation needs the PHP <code>gd</code> extension. Serving icons that already exist does not need GD.</li>
+    <li>Logo generation runs in one request and can take some seconds for large images.</li>
+    <li>Do not install a second plugin with the same paths, for example another <code>/robots.txt</code> route. The router does not choose between duplicate paths.</li>
+    <li>This plugin does not add a service worker. Add one in your theme if you need offline mode.</li>
+</ul>
