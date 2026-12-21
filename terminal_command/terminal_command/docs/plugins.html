@@ -1,0 +1,114 @@
+<h1>Plugins</h1>
+
+<p>These commands come from <code>cli/default.php</code> and act on the <code>plugin.manager</code> service. They list, install, enable, disable, download, remove, and create plugins.</p>
+
+<h2>Commands</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>plugins</code></td><td><code>getPlugins</code></td><td>List all discovered plugins.</td></tr>
+    <tr><td><code>plugin:install &lt;id&gt;</code></td><td><code>installPlugin</code></td><td>Install a plugin.</td></tr>
+    <tr><td><code>plugin:uninstall &lt;id&gt;</code></td><td><code>uninstallPlugin</code></td><td>Uninstall a plugin.</td></tr>
+    <tr><td><code>plugin:enable &lt;id&gt;</code></td><td><code>enablePlugin</code></td><td>Enable an installed plugin.</td></tr>
+    <tr><td><code>plugin:disable &lt;id&gt;</code></td><td><code>disablePlugin</code></td><td>Disable an installed plugin.</td></tr>
+    <tr><td><code>plugin:download &lt;id&gt;</code></td><td><code>downloadPlugin</code></td><td>Clone a plugin from the Pindrop features repository.</td></tr>
+    <tr><td><code>plugin:remove &lt;id&gt; [id...]</code></td><td><code>removePlugin</code></td><td>Uninstall and delete one or more plugins.</td></tr>
+    <tr><td><code>plugin:create</code></td><td><code>createPlugin</code></td><td>Scaffold a new plugin interactively.</td></tr>
+</table>
+
+<h2><code>plugins</code></h2>
+
+<pre><code>./pindro plugins</code></pre>
+
+<p>Prints one block for each discovered plugin, separated by yellow lines. Each block shows:</p>
+
+<ul>
+    <li><code>NAME</code> - plugin ID</li>
+    <li><code>INSTALLED</code> - install state</li>
+    <li><code>ENABLED</code> - enable state</li>
+    <li><code>LOCATION</code> - plugin path</li>
+    <li><code>INFO PATH</code> - path to <code>info.yml</code></li>
+</ul>
+
+<h2>Install, uninstall, enable, and disable</h2>
+
+<pre><code>./pindro plugin:install &lt;plugin_id&gt;
+./pindro plugin:uninstall &lt;plugin_id&gt;
+./pindro plugin:enable &lt;plugin_id&gt;
+./pindro plugin:disable &lt;plugin_id&gt;</code></pre>
+
+<p>Each command reads the plugin ID from the argument after the command name. Each one checks these cases in order:</p>
+
+<ol>
+    <li>No plugin ID: prints the usage message in red.</li>
+    <li>Unknown plugin ID: prints <code>Plugin not found</code> in red.</li>
+    <li>State does not match the action: prints a yellow message, such as <code>Plugin already installed</code> or <code>Plugin not installed yet</code>. <code>plugin:install</code> and <code>plugin:uninstall</code> also warn when the plugin is already in the target state.</li>
+    <li>State is valid: calls the matching <code>PluginManager</code> method and prints a green result or a red failure.</li>
+</ol>
+
+<h2><code>plugin:download</code></h2>
+
+<pre><code>./pindro plugin:download &lt;plugin_id&gt;</code></pre>
+
+<ul>
+    <li>If the plugin ID is already known to the plugin manager, the command does nothing and returns.</li>
+    <li>Otherwise it finds the Git binary with <code>which git</code>. If Git is missing, it prints <code>Git binary not found</code> in red.</li>
+    <li>It creates <code>cli/downloads</code> and clones the branch named <code>&lt;plugin_id&gt;</code> from <code>https://github.com/CHANCENY/pindrop-features.git</code>.</li>
+    <li>After the clone, it creates <code>&lt;plugin root&gt;/contrib</code> if needed and moves the cloned folder to <code>&lt;plugin root&gt;/contrib/&lt;plugin_id&gt;</code>.</li>
+    <li>It deletes the temporary <code>cli/downloads</code> folder at the end.</li>
+</ul>
+
+<div class="note">
+    The download uses the plugin ID as both the Git branch name and the folder name. The branch must exist in the features repository.
+</div>
+
+<h2><code>plugin:remove</code></h2>
+
+<pre><code>./pindro plugin:remove my_plugin
+./pindro plugin:remove plugin_a plugin_b</code></pre>
+
+<p>The command accepts one or more plugin IDs. For each installed plugin, it calls <code>uninstallPlugin()</code>. Then, for each plugin that is no longer installed, it reads the plugin path from the plugin manager and deletes that folder with the recursive <code>deleteDirectory()</code> helper. It prints <code>Plugin removed</code> in green for each deleted folder.</p>
+
+<div class="warning">
+    <code>plugin:remove</code> deletes plugin files from disk. The deletion cannot be undone from the CLI.
+</div>
+
+<h2><code>plugin:create</code></h2>
+
+<pre><code>./pindro plugin:create</code></pre>
+
+<p>The command asks for these values, one by one:</p>
+
+<table>
+    <tr><th>Prompt</th><th>Default</th><th>Rule</th></tr>
+    <tr><td>Plugin name</td><td>none</td><td>Must make a unique ID. The command repeats the question if the ID exists.</td></tr>
+    <tr><td>Description</td><td>empty</td><td>Written to <code>info.yml</code> and <code>composer.json</code>.</td></tr>
+    <tr><td>Version</td><td><code>1.0.0</code></td><td>Written to <code>info.yml</code>.</td></tr>
+    <tr><td>Author</td><td>empty</td><td>Written to <code>info.yml</code>.</td></tr>
+    <tr><td>Website</td><td>empty</td><td>Written to <code>info.yml</code>.</td></tr>
+    <tr><td>License</td><td>empty</td><td>Written to <code>info.yml</code> and <code>composer.json</code>.</td></tr>
+</table>
+
+<p>The ID is made from the name: the command trims it, lowercases it, removes all characters except letters and spaces, replaces spaces with underscores, and trims underscores.</p>
+
+<p>The command makes the folder <code>$_ENV['PLUGIN_ROOT']/&lt;id&gt;</code> and stops if that folder exists. It writes <code>info.yml</code> with <code>Yaml::dump()</code>, then creates empty files for:</p>
+
+<ul>
+    <li><code>entity.repository.yml</code></li>
+    <li><code>autocomplete.yml</code></li>
+    <li><code>menu.yml</code></li>
+    <li><code>middleware.yml</code></li>
+    <li><code>routing.yml</code></li>
+    <li><code>services.yml</code></li>
+    <li><code>settings.config.yml</code></li>
+    <li><code>pindro.commands.yml</code></li>
+    <li><code>composer.json</code></li>
+</ul>
+
+<p>Then it builds <code>composer.json</code> with the package name <code>simp/&lt;id&gt;</code> and type <code>library</code>. It asks for an author name and email, then asks for required packages and dev packages in the form <code>vendor/package:version</code>. Leave the input empty to finish each list. A wrong format repeats the question.</p>
+
+<p>When the plugin has required or dev packages, the command deletes the root <code>composer.lock</code> file if it exists and runs <code>composer install --ignore-platform-reqs</code> in <code>$_ENV['ROOT']</code>. With no packages, it prints <code>No packages to install.</code></p>
+
+<div class="warning">
+    <code>plugin:create</code> can delete the root <code>composer.lock</code> file when you add packages. Check the result with Composer after the command finishes.
+</div>

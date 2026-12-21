@@ -1,0 +1,35 @@
+<h1>Downloads</h1>
+
+<p>The <code>download</code> command comes from <code>cli/includes/downloader.php</code>. It downloads a file from a URL to a folder and shows a progress bar.</p>
+
+<h2>Usage</h2>
+
+<pre><code>./pindro download url=https://example.com/file.zip dist=/tmp/downloads
+./pindro download url=https://example.com/file.zip</code></pre>
+
+<table>
+    <tr><th>Parameter</th><th>Required</th><th>Purpose</th></tr>
+    <tr><td><code>url</code></td><td>Yes</td><td>The file URL. The command reads it with <code>param("url")</code>.</td></tr>
+    <tr><td><code>dist</code></td><td>No</td><td>The target folder. The command reads it with <code>param("dist")</code>. Default is <code>$_ENV['PUBLIC_STREAM_DIR']</code>.</td></tr>
+</table>
+
+<p>If <code>url</code> is missing, the command prints <code>Missing required parameter: url</code> in red and returns. If <code>dist</code> is missing, it prints a yellow message and uses the public stream folder.</p>
+
+<h2>Behavior</h2>
+
+<ul>
+    <li>Creates the target folder with mode <code>0775</code> when it does not exist. If the folder cannot be created, the command prints <code>Cannot create directory</code> in red and returns <code>false</code>.</li>
+    <li>Follows redirects, up to 10. HTTP 4xx and 5xx responses fail the download.</li>
+    <li>Uses a connect timeout of 15 seconds.</li>
+    <li>Takes the file name from the <code>Content-Disposition</code> response header, then from the final URL path. It removes path parts and control characters, and uses the name <code>download_YYYYMMDD_HHMMSS</code> if the result is empty.</li>
+    <li>Does not overwrite a file. If the name exists, the command adds a number: <code>file (1).zip</code>.</li>
+    <li>Writes to a temporary <code>.part</code> file, then renames it to the final name when the download succeeds.</li>
+    <li>Shows a progress bar with downloaded size and total size when the size is known. The bar uses the terminal width.</li>
+    <li>On failure, deletes the <code>.part</code> file and prints <code>Download failed</code> with the error and HTTP code in red.</li>
+    <li>When the response body is empty, prints <code>Download finished but the response was empty.</code> in yellow.</li>
+    <li>On success, prints <code>Saved: &lt;path&gt;</code> in bright green.</li>
+</ul>
+
+<div class="note">
+    The download function returns the saved file path, or <code>false</code> on failure. Other code can call <code>curl_get_download()</code> directly.
+</div>

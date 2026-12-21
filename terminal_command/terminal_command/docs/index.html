@@ -1,0 +1,61 @@
+<h1>Terminal Plugin</h1>
+
+<p>The <code>terminal_command</code> plugin gives Pindrop its default <code>./pindro</code> CLI commands. It registers one command file, <code>cli/default.php</code>, and that file loads the command groups from <code>cli/includes/</code>.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/terminal_command</code><br>
+    <strong>Plugin key:</strong> <code>terminal_command</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Command file:</strong> <code>cli/default.php</code>
+</div>
+
+<h2>How commands load</h2>
+
+<p>The plugin declares its commands in <code>pindro.commands.yml</code>:</p>
+
+<pre><code>terminal_command.default:
+  name: "Default CLI commands"
+  script: "modules/contrib/terminal_command/cli/default.php"
+  status: true</code></pre>
+
+<p><code>cli/default.php</code> scans <code>cli/includes/</code> and loads each file in turn. Each include file returns an array that maps a command name to a PHP function name. The file merges those arrays into one table and returns it to the CLI.</p>
+
+<p>Each command function receives a <code>CLIPrinter</code> as its first argument, then the CLI values. The raw argument list is in <code>$values[1]</code>, where index 0 is the script name, index 1 is the command name, and later indexes are the flags and values you type.</p>
+
+<h2>Command groups</h2>
+
+<table>
+    <tr><th>Group</th><th>Include file</th><th>Commands</th><th>Guide</th></tr>
+    <tr><td>Site and environment</td><td><code>cli/default.php</code></td><td><code>site</code>, <code>site:name</code>, <code>env</code></td><td>Site and Environment</td></tr>
+    <tr><td>Database</td><td><code>cli/default.php</code></td><td><code>db:test</code>, <code>db:schema:create</code></td><td>Database</td></tr>
+    <tr><td>Plugins</td><td><code>cli/default.php</code></td><td><code>plugins</code>, <code>plugin:*</code></td><td>Plugins</td></tr>
+    <tr><td>Users</td><td><code>cli/includes/user.php</code></td><td><code>user</code>, <code>user:get</code>, <code>user:update</code>, <code>user:create</code>, <code>user:count</code>, <code>user:all</code></td><td>Users</td></tr>
+    <tr><td>Cache</td><td><code>cli/includes/cache.php</code></td><td><code>cache:clear</code>, <code>cache:add</code>, <code>cache:get</code></td><td>Cache</td></tr>
+    <tr><td>Downloads</td><td><code>cli/includes/downloader.php</code></td><td><code>download</code></td><td>Downloads</td></tr>
+    <tr><td>System updates</td><td><code>cli/includes/system.php</code></td><td><code>system</code>, <code>system:latest-check</code>, <code>system:version</code>, <code>system:download</code>, <code>system:local-update</code></td><td>System Updates</td></tr>
+</table>
+
+<h2>Plugin files</h2>
+
+<table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>info.yml</code></td><td>Plugin name, description, version, author, website, and license.</td></tr>
+    <tr><td><code>pindro.commands.yml</code></td><td>Registers the <code>terminal_command.default</code> command script with the CLI.</td></tr>
+    <tr><td><code>cli/default.php</code></td><td>Loads the include files, merges their command maps, and defines the site, database, and plugin commands.</td></tr>
+    <tr><td><code>cli/includes/user.php</code></td><td>User lookup, update, create, count, and pagination commands.</td></tr>
+    <tr><td><code>cli/includes/cache.php</code></td><td>Cache clear, add, and get commands.</td></tr>
+    <tr><td><code>cli/includes/downloader.php</code></td><td>File download command with a progress bar.</td></tr>
+    <tr><td><code>cli/includes/system.php</code></td><td>System version check and update commands.</td></tr>
+</table>
+
+<h2>Global behavior</h2>
+
+<ul>
+    <li>Most commands read services from the DI container with <code>getAppContainer()</code>.</li>
+    <li>Commands print results with <code>CLIPrinter</code>: <code>GREEN</code> for success, <code>YELLOW</code> for a warning, and <code>RED</code> for an error.</li>
+    <li>Database commands exit early with <code>Connection problem</code> when the container has no <code>database</code> service.</li>
+</ul>
+
+<div class="note">
+    The plugin finds its include files at runtime with <code>scandir</code> on <code>cli/includes/</code>. A new include file that returns a command array is loaded without a change to <code>default.php</code>.
+</div>

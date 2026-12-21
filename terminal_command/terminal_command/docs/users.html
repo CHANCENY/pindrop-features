@@ -1,0 +1,90 @@
+<h1>Users</h1>
+
+<p>These commands come from <code>cli/includes/user.php</code>. They read, update, create, count, and list users through the <code>Simp\Pindrop\Entity\User\User</code> class and the <code>database</code> service.</p>
+
+<h2>Commands</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>user</code></td><td><code>help</code></td><td>Print the user command help text.</td></tr>
+    <tr><td><code>user:get</code></td><td><code>loadUser</code></td><td>Load one user and print it as JSON.</td></tr>
+    <tr><td><code>user:update</code></td><td><code>userUpdate</code></td><td>Update columns on one user.</td></tr>
+    <tr><td><code>user:create</code></td><td><code>createUser</code></td><td>Create a new user from column values.</td></tr>
+    <tr><td><code>user:count</code></td><td><code>countUser</code></td><td>Print the total user count.</td></tr>
+    <tr><td><code>user:all</code></td><td><code>loadByLimit</code></td><td>List users page by page.</td></tr>
+</table>
+
+<h2>Find flags</h2>
+
+<p><code>user:get</code> and <code>user:update</code> use the same flags to select one user:</p>
+
+<table>
+    <tr><th>Flag</th><th>Value</th><th>Lookup</th></tr>
+    <tr><td><code>-u</code></td><td>User ID</td><td><code>User::loadById()</code></td></tr>
+    <tr><td><code>-e</code></td><td>Email address</td><td><code>User::loadByEmail()</code></td></tr>
+    <tr><td><code>-s</code></td><td>Username</td><td><code>User::loadByUsername()</code></td></tr>
+</table>
+
+<p>If the flag is missing, unknown, or has no value, the command prints the help text. If the container has no <code>database</code> service, it prints <code>Connection problem</code> in red.</p>
+
+<h2><code>user</code></h2>
+
+<pre><code>./pindro user</code></pre>
+
+<p>Prints the built-in help text that lists all five <code>user:*</code> commands and their flags.</p>
+
+<h2><code>user:get</code></h2>
+
+<pre><code>./pindro user:get -u 12
+./pindro user:get -e joe@example.com
+./pindro user:get -s joe</code></pre>
+
+<p>Loads the user and prints <code>$user-&gt;toArray()</code> as pretty JSON in green. If no user matches, it prints <code>No User Found!</code>.</p>
+
+<h2><code>user:update</code></h2>
+
+<pre><code>./pindro user:update -u 12 -values first_name=Joe email=joe@example.com
+./pindro user:update -e old@example.com -values email=new@example.com</code></pre>
+
+<ul>
+    <li>The find flag and value come first, then the <code>-values</code> flag, then pairs in the form <code>column=value</code>.</li>
+    <li>Each value is split on the first <code>=</code> only when it makes exactly two parts. Other input is ignored.</li>
+    <li>If no pairs follow <code>-values</code>, the command prints <code>No columns/values given these goes after flag -values</code> in red.</li>
+    <li>If the command loads the user, it runs an <code>UPDATE users SET ... WHERE ...</code> query with named placeholders. It prints <code>Update done N users affected</code> in green.</li>
+    <li>If the user is not found, the command prints nothing.</li>
+</ul>
+
+<div class="note">
+    The update uses the table name <code>users</code> and writes the column names from your input into the query. Use only column names that exist in that table.
+</div>
+
+<h2><code>user:create</code></h2>
+
+<pre><code>./pindro user:create -values username=joe email=joe@example.com password=secret</code></pre>
+
+<ul>
+    <li>Reads pairs in the form <code>column=value</code> after <code>-values</code>.</li>
+    <li>Creates a <code>User</code> with those values, the database service, and the <code>logger</code> service.</li>
+    <li>If you give a <code>password</code> value, it calls <code>setPassword()</code> so the password is hashed.</li>
+    <li>On success it prints <code>User created uid: &lt;id&gt;</code> in green. On failure it prints <code>Failed to create user</code> in red.</li>
+    <li>An exception prints its message in red.</li>
+</ul>
+
+<h2><code>user:count</code></h2>
+
+<pre><code>./pindro user:count</code></pre>
+
+<p>Prints <code>User count: &lt;n&gt;</code> in green with the value from <code>User::count()</code>.</p>
+
+<h2><code>user:all</code></h2>
+
+<pre><code>./pindro user:all
+./pindro user:all -l 25 -p 2</code></pre>
+
+<table>
+    <tr><th>Flag</th><th>Default</th><th>Purpose</th></tr>
+    <tr><td><code>-l</code></td><td><code>10</code></td><td>Number of users per page.</td></tr>
+    <tr><td><code>-p</code></td><td><code>1</code></td><td>Page number. An empty value uses page 1.</td></tr>
+</table>
+
+<p>Uses <code>User::loadWithPagination()</code> and prints each user from the <code>users</code> key of the result in green.</p>

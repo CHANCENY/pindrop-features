@@ -1,0 +1,57 @@
+<h1>System Updates</h1>
+
+<p>These commands come from <code>cli/includes/system.php</code>. They use the <code>Simp\Pindrop\System\System</code> class with the <code>database</code> service to check and apply Pindrop releases.</p>
+
+<h2>Commands</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>system</code></td><td><code>systemHelp</code></td><td>Print help for the system commands.</td></tr>
+    <tr><td><code>system:latest-check</code></td><td><code>checkLatestVersion</code></td><td>Compare the newest release with the installed version.</td></tr>
+    <tr><td><code>system:version</code></td><td><code>checkSystemVersion</code></td><td>Print the installed version.</td></tr>
+    <tr><td><code>system:download &lt;version&gt; [-update]</code></td><td><code>downloadVersion</code></td><td>Download and validate a release, and apply it with <code>-update</code>.</td></tr>
+    <tr><td><code>system:local-update &lt;version&gt;</code></td><td><code>localUpdate</code></td><td>Apply an already downloaded release.</td></tr>
+</table>
+
+<h2>Version format</h2>
+
+<p>A version must be a release tag such as <code>1.2.3</code> or <code>v1.2.3</code>. The command validates it with <code>System::isValidVersion()</code>.</p>
+
+<h2><code>system</code></h2>
+
+<pre><code>./pindro system</code></pre>
+
+<p>Prints the help text for all five commands.</p>
+
+<h2><code>system:latest-check</code></h2>
+
+<pre><code>./pindro system:latest-check</code></pre>
+
+<p>Prints the latest version in green and the current version. When the current version is not <code>unknown</code>, it compares the two versions without the leading <code>v</code>. It prints <code>An update is available.</code> in yellow or <code>Pindrop is up to date.</code> in green.</p>
+
+<h2><code>system:version</code></h2>
+
+<pre><code>./pindro system:version</code></pre>
+
+<p>Prints <code>Current version: &lt;version&gt;</code> in green.</p>
+
+<h2><code>system:download</code></h2>
+
+<pre><code>./pindro system:download 1.2.3
+./pindro system:download 1.2.3 -update</code></pre>
+
+<ul>
+    <li>Downloads and validates the release with <code>System::downloadVersion()</code> and shows a progress bar.</li>
+    <li>The only supported flags are <code>-update</code> and <code>-download</code>. Any other flag prints a red usage error.</li>
+    <li>With <code>-update</code>, the command calls <code>System::updateSystem()</code> after the download. It prints the old and new versions, the backup folder from <code>getLastBackupDirectory()</code> in yellow, and a note that config and Composer dependencies were kept.</li>
+</ul>
+
+<h2><code>system:local-update</code></h2>
+
+<pre><code>./pindro system:local-update 1.2.3</code></pre>
+
+<p>Applies a release that is already downloaded. It does not download or validate a file. The command prints the version change, the backup folder, and the note about config and Composer dependencies.</p>
+
+<div class="warning">
+    An update replaces system files and makes a backup. Keep the backup until you verify the updated site. Run Composer separately when a release changes requirements. Commands catch <code>RuntimeException</code> and <code>DatabaseException</code> and print the error in red.
+</div>

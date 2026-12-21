@@ -1,0 +1,34 @@
+<h1>Database</h1>
+
+<p>These commands come from <code>cli/default.php</code>. They test the database connection and create tables from plugin schema files.</p>
+
+<h2>Commands</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>db:test</code></td><td><code>dbTest</code></td><td>Check the database connection.</td></tr>
+    <tr><td><code>db:schema:create</code></td><td><code>dbSchemaCreate</code></td><td>Create tables from schema files.</td></tr>
+</table>
+
+<h2><code>db:test</code></h2>
+
+<pre><code>./pindro db:test</code></pre>
+
+<p>Gets the <code>database</code> service from the container and prints <code>Connection: 1</code> in green when the service returns a PDO object. If an error occurs, the command prints the error message in red.</p>
+
+<h2><code>db:schema:create</code></h2>
+
+<pre><code>./pindro db:schema:create</code></pre>
+
+<p>Gets the <code>schema.handler</code> service and reads <code>getSchemaInfo()['schema_files']</code>. It adds an <code>ALL</code> choice at position <code>-1</code> and asks which schema to create. <code>ALL</code> is the default.</p>
+
+<p>The command then calls <code>createTables()</code>. It prints a table with <code>FILE</code> and <code>STATUS</code> columns, where status is <code>created</code> or <code>failed</code>.</p>
+
+<ul>
+    <li>If you select <code>ALL</code>, the command calls <code>createTables()</code> with no arguments and creates every schema file.</li>
+    <li>If you select one file, the command strips the file extension with <code>pathinfo()</code> and calls <code>createTables([$filename])</code>.</li>
+</ul>
+
+<div class="note">
+    Run <code>db:schema:create</code> after you install or enable a plugin that adds schema files. Run <code>db:test</code> first if the connection is in doubt.
+</div>

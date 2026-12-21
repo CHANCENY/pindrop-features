@@ -1,0 +1,54 @@
+<h1>Cache</h1>
+
+<p>These commands come from <code>cli/includes/cache.php</code>. They use the <code>Simp\Pindrop\Caching\Cache</code> service from the DI container.</p>
+
+<h2>Commands</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>cache:clear</code></td><td><code>wipeCacheComplete</code></td><td>Clear the full cache.</td></tr>
+    <tr><td><code>cache:add</code></td><td><code>manualAddCacheContext</code></td><td>Add a tagged cache entry.</td></tr>
+    <tr><td><code>cache:get</code></td><td><code>manualGetContext</code></td><td>Read cache entries by tag.</td></tr>
+</table>
+
+<h2><code>cache:clear</code></h2>
+
+<pre><code>./pindro cache:clear</code></pre>
+
+<p>Calls <code>Cache::clear()</code>. On success it prints <code>Cache cleared completely!.</code> in green. If there is no cache to clear, it prints <code>No cache to clear.</code> in yellow.</p>
+
+<div class="note">
+    Documentation and other production caches load again on the next request after a clear. Run this command after you add or edit docs files.
+</div>
+
+<h2><code>cache:add</code></h2>
+
+<pre><code>./pindro cache:add name=my_tag age=2 --data value_one value_two
+./pindro cache:add name=my_list --data alpha|beta gamma</code></pre>
+
+<p>The arguments before <code>--data</code> set the entry details:</p>
+
+<table>
+    <tr><th>Argument</th><th>Required</th><th>Purpose</th></tr>
+    <tr><td><code>name=&lt;tag&gt;</code></td><td>Yes</td><td>Tag name for the entry. Must come before <code>--data</code>.</td></tr>
+    <tr><td><code>age=&lt;days&gt;</code></td><td>No</td><td>Number of days before the entry expires. Default is <code>-1</code>.</td></tr>
+</table>
+
+<ul>
+    <li>Each argument before <code>--data</code> must have the form <code>key=value</code>. A wrong form throws an exception.</li>
+    <li>If the first argument after <code>--data</code> is seen before a <code>name</code> value, the command throws an exception.</li>
+    <li>Every argument after <code>--data</code> is data. A data value with a <code>|</code> character becomes an array of the parts.</li>
+    <li>The command passes the data to <code>Cache::set($name, $age, ...)</code> and prints <code>Cache context saved successfully.</code> in green, or <code>Cache context saving failed</code> in red.</li>
+</ul>
+
+<h2><code>cache:get</code></h2>
+
+<pre><code>./pindro cache:get my_tag
+./pindro cache:get tag_one tag_two | tag_three
+./pindro cache:get tag_one, tag_two</code></pre>
+
+<ul>
+    <li>Reads the arguments after the command name and joins words with spaces.</li>
+    <li>The <code>|</code> and <code>,</code> symbols separate tags. For example, <code>tag_one tag_two | tag_three</code> asks for the tags <code>tag_one tag_two</code> and <code>tag_three</code>.</li>
+    <li>Calls <code>Cache::getContexts()</code> and prints the result with <code>CLIPrinter::printData()</code>.</li>
+</ul>

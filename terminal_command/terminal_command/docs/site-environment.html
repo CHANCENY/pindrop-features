@@ -1,0 +1,59 @@
+<h1>Site and Environment</h1>
+
+<p>These commands come from <code>cli/default.php</code>. They read site settings from the DI container and list environment variables.</p>
+
+<h2>Commands</h2>
+
+<table>
+    <tr><th>Command</th><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>site</code></td><td><code>siteInformation</code></td><td>Print all main site settings.</td></tr>
+    <tr><td><code>site:name</code></td><td><code>siteInformGet</code></td><td>Print one site setting by key.</td></tr>
+    <tr><td><code>env</code></td><td><code>systemEnvironment</code></td><td>Print every <code>$_ENV</code> key and value as a table.</td></tr>
+</table>
+
+<h2><code>site</code></h2>
+
+<pre><code>./pindro site</code></pre>
+
+<p>Prints these container values, each on its own line in green:</p>
+
+<ul>
+    <li><code>SITE_NAME</code></li>
+    <li><code>SITE_URL</code></li>
+    <li><code>SITE_DESCRIPTION</code></li>
+    <li><code>SITE_AUTHOR</code></li>
+    <li><code>SITE_AUTHOR_URL</code></li>
+    <li><code>SITE_LICENSE</code></li>
+    <li><code>SITE_KEYWORDS</code></li>
+</ul>
+
+<h2><code>site:name</code></h2>
+
+<pre><code>./pindro site:name name
+./pindro site:name site:name url</code></pre>
+
+<p>The function takes the last part of the command name after a colon, or uses the key form. Supported keys:</p>
+
+<table>
+    <tr><th>Key</th><th>Container value</th></tr>
+    <tr><td><code>name</code></td><td><code>SITE_NAME</code></td></tr>
+    <tr><td><code>description</code></td><td><code>SITE_DESCRIPTION</code></td></tr>
+    <tr><td><code>author</code></td><td><code>SITE_AUTHOR</code></td></tr>
+    <tr><td><code>author_url</code></td><td><code>SITE_AUTHOR_URL</code></td></tr>
+    <tr><td><code>license</code></td><td><code>SITE_LICENSE</code></td></tr>
+    <tr><td><code>license_url</code></td><td><code>SITE_LICENSE_URL</code></td></tr>
+    <tr><td><code>url</code></td><td><code>SITE_URL</code></td></tr>
+    <tr><td><code>keywords</code></td><td><code>SITE_KEYWORDS</code></td></tr>
+</table>
+
+<p>An unknown key prints <code>No site information found.</code> in red. When the container has no entry for a known key, the command prints an empty line.</p>
+
+<h2><code>env</code></h2>
+
+<pre><code>./pindro env</code></pre>
+
+<p>Builds a two-column table with a <code>KEY</code> and <code>VALUE</code> header, then one row for each entry in <code>$_ENV</code>. Both columns print in green.</p>
+
+<div class="warning">
+    <code>env</code> prints every environment variable, including secrets such as database passwords and API keys. Do not paste its output into public places.
+</div>
