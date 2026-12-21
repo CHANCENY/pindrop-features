@@ -1,0 +1,57 @@
+<h1>Signals &amp; Slots Plugin</h1>
+
+<p>The <code>signals_slots</code> plugin gives Pindrop a signal and slot bus. Plugins declare the signals they emit and the slots they handle. Admins connect signals to slots in the admin UI.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/signals_slots</code><br>
+    <strong>Plugin key:</strong> <code>signals_slots</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>cron</code><br>
+    <strong>Tables:</strong> <code>signal_connections</code>, <code>signal_queue</code>, <code>signal_delivery_log</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable <code>cron</code>, then <code>signals_slots</code>.</li>
+    <li>Create the tables from the SQL files in <code>mysql/</code>.</li>
+</ol>
+
+<h2>Admin pages</h2>
+
+<p>Open <strong>Signals &amp; Slots</strong> in the admin sidebar, or go to <code>/admin/signals</code>. These pages need <code>can_manage_signals_slots</code>.</p>
+
+<table>
+    <tr><th>Path</th><th>Method</th><th>Action</th></tr>
+    <tr><td><code>/admin/signals</code></td><td>GET</td><td>Dashboard with signals, slots, and connections.</td></tr>
+    <tr><td><code>/admin/signals/connect</code></td><td>GET, POST</td><td>Connect a signal to a slot.</td></tr>
+    <tr><td><code>/admin/signals/[id]/toggle</code></td><td>POST</td><td>Enable or disable a connection.</td></tr>
+    <tr><td><code>/admin/signals/[id]/delete</code></td><td>POST</td><td>Delete a connection.</td></tr>
+    <tr><td><code>/admin/signals/log</code></td><td>GET</td><td>Show the delivery log.</td></tr>
+    <tr><td><code>/admin/signals/emit-test</code></td><td>POST</td><td>Emit a test signal.</td></tr>
+</table>
+
+<h2>Connect a signal to a slot</h2>
+
+<ol>
+    <li>Open <code>/admin/signals/connect</code>.</li>
+    <li>Select a signal from an installed plugin, for example <code>core.user.login</code> or <code>mailbox.message.received</code>.</li>
+    <li>Select a slot, for example <code>core.slot.send_email</code>.</li>
+    <li>Choose the mode: <strong>sync</strong> runs the slot in the same request, and <strong>async</strong> queues the delivery for cron.</li>
+    <li>Save the connection.</li>
+</ol>
+
+<h2>Async delivery</h2>
+
+<p>Async connections are written to <code>signal_queue</code>. The cron subscriber <code>SignalQueueSubscriber</code> drains the queue. Create a schedule for it in <strong>Tasks</strong> at <code>/admin/crons</code>, or run <code>./pindro cron:run</code>.</p>
+
+<h2>Plugin API</h2>
+
+<table>
+    <tr><th>Class</th><th>Use</th></tr>
+    <tr><td><code>SignalRegistry</code></td><td>Register signals and slots from plugin <code>signals.yml</code> and <code>slots.yml</code> files.</td></tr>
+    <tr><td><code>SignalBus</code></td><td>Emit a signal with <code>SignalBus::emit()</code> and send it to the connected slots.</td></tr>
+    <tr><td><code>SlotInterface</code></td><td>Interface for slot classes.</td></tr>
+</table>
+
+<p>To add a signal, declare it in your plugin's <code>signals.yml</code> and call <code>SignalBus::emit()</code>. To add a slot, implement <code>SlotInterface</code> and declare the class in <code>slots.yml</code>. The delivery log is in <code>signal_delivery_log</code>.</p>
