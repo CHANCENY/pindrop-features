@@ -1,0 +1,57 @@
+<h1>File Manager Plugin</h1>
+
+<p>The <code>file_manager</code> plugin adds a cPanel-style file manager to the admin panel. You can browse, search, read, edit, upload, download, rename, move, copy, delete, compress, extract, and set permissions on files.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/file_manager</code><br>
+    <strong>Plugin key:</strong> <code>file_manager</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Settings class:</strong> <code>FileManagerSettings</code>
+</div>
+
+<h2>Open the file manager</h2>
+
+<p>Open <strong>File Manager</strong> in the admin sidebar, or go to <code>/admin/file-manager</code>. Configure the root folder, read-only mode, and limits on the settings page.</p>
+
+<div class="warning">
+    <code>can_use_file_manager</code> is given to <code>super_admin</code> only by default. This permission gives access to server files, which is equivalent to code access. Grant it with care.
+</div>
+
+<h2>Routes</h2>
+
+<table>
+    <tr><th>Path</th><th>Method</th><th>Action</th></tr>
+    <tr><td><code>/admin/file-manager</code></td><td>GET</td><td>Open the file manager page.</td></tr>
+    <tr><td><code>/admin/file-manager/api/list</code></td><td>GET</td><td>List a folder.</td></tr>
+    <tr><td><code>/admin/file-manager/api/search</code></td><td>GET</td><td>Search files and folders.</td></tr>
+    <tr><td><code>/admin/file-manager/api/read</code></td><td>GET</td><td>Read a text file.</td></tr>
+    <tr><td><code>/admin/file-manager/api/download</code></td><td>GET</td><td>Download a file.</td></tr>
+    <tr><td><code>/admin/file-manager/api/token</code></td><td>GET</td><td>Get a request token for file actions.</td></tr>
+    <tr><td><code>/admin/file-manager/api/action</code></td><td>POST</td><td>Save, create, rename, delete, move, copy, compress, extract, or change permissions.</td></tr>
+    <tr><td><code>/admin/file-manager/api/upload</code></td><td>POST</td><td>Upload files.</td></tr>
+</table>
+
+<h2>Service actions</h2>
+
+<p>The <code>FileManagerService</code> has these main methods:</p>
+
+<table>
+    <tr><th>Method</th><th>Action</th></tr>
+    <tr><td><code>list</code>, <code>search</code></td><td>List or search entries in the root folder.</td></tr>
+    <tr><td><code>read</code>, <code>save</code></td><td>Read or save a text file. <code>save</code> checks the file modification time unless you pass <code>force</code>.</td></tr>
+    <tr><td><code>createFile</code>, <code>createDir</code></td><td>Create a file or folder.</td></tr>
+    <tr><td><code>rename</code>, <code>delete</code></td><td>Rename or delete files and folders.</td></tr>
+    <tr><td><code>move</code>, <code>copy</code></td><td>Move or copy entries to a folder.</td></tr>
+    <tr><td><code>upload</code></td><td>Upload files to a folder.</td></tr>
+    <tr><td><code>downloadPath</code></td><td>Resolve the path for a download.</td></tr>
+    <tr><td><code>zip</code></td><td>Compress entries into a ZIP archive.</td></tr>
+</table>
+
+<h2>Safety checks</h2>
+
+<ul>
+    <li>All paths stay inside the configured root folder. Paths that leave the root are refused.</li>
+    <li>Protected files and names are refused for change or delete.</li>
+    <li>The controller checks the user permission again with <code>RequestGuard</code>, because the admin auth middleware lets admin and super admin roles through.</li>
+    <li>ZIP actions need the PHP <code>zip</code> extension.</li>
+</ul>
