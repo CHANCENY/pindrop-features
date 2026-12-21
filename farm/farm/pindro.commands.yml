@@ -1,0 +1,4 @@
+farm.default:
+  name: "Farm CLI commands"
+  script: "[PLUGIN_PATH]/cli/command.php"
+  status: true

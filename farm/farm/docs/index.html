@@ -1,0 +1,64 @@
+<h1>Farm Plugin</h1>
+
+<p>The <code>farm</code> plugin is a farm management section. It covers facilities, pigs, health, breeding, feeding, inventory, purchases, and finances.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/farm</code><br>
+    <strong>Plugin key:</strong> <code>farm</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>cron</code>, <code>signals_slots</code><br>
+    <strong>Database schema:</strong> <code>mysql/farm_schema.sql</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable <code>signals_slots</code>, <code>cron</code>, and then <code>farm</code>.</li>
+    <li>Create the tables from <code>mysql/farm_schema.sql</code>.</li>
+    <li>Give users the needed <code>can_manage_erp_*</code> permissions, or use <code>super_admin</code>.</li>
+</ol>
+
+<h2>Pages</h2>
+
+<p>The farm pages are under <code>/erp/farm</code>. They do not have a sidebar menu entry. Open the URLs directly.</p>
+
+<table>
+    <tr><th>Area</th><th>Paths</th><th>Permission</th></tr>
+    <tr><td>Dashboard</td><td><code>/erp/farm</code></td><td><code>can_manage_erp_farms</code></td></tr>
+    <tr><td>Facilities, barns, pens</td><td><code>/erp/farm/facilities</code>, <code>/add</code>, <code>/[id]/manage</code>, <code>/barns/use/[facility_id]</code>, <code>/barns/edit/[facility_id]/[barn_id]</code>, <code>/barns/pens/[barn_id]</code></td><td><code>can_manage_erp_farms</code></td></tr>
+    <tr><td>Pigs</td><td><code>/erp/farm/livestock/pigs</code>, <code>/add</code>, <code>/edit/[id]</code>, <code>/view/[id]</code>, <code>/weight/[id]/add</code></td><td><code>can_manage_erp_pigs</code></td></tr>
+    <tr><td>Pig filter</td><td><code>/erp/farm/pigs/filter</code></td><td><code>can_manage_erp_finances</code></td></tr>
+    <tr><td>Health</td><td><code>/erp/farm/health</code>, <code>/add</code>, <code>/update</code></td><td><code>can_manage_erp_health</code></td></tr>
+    <tr><td>Breeding</td><td><code>/erp/farm/inseminations</code>, <code>/add</code>, <code>/edit/[id]</code>, <code>/view/[insemination_id]</code>, <code>/forrowing/add/[insemination_id]</code></td><td><code>can_manage_erp_breeding</code></td></tr>
+    <tr><td>Feeding</td><td><code>/erp/farm/feeding</code>, <code>/silo/add</code>, <code>/formula/add</code>, <code>/formula/edit/[id]</code></td><td><code>can_manage_erp_feeding</code></td></tr>
+    <tr><td>Finances</td><td><code>/erp/farm/transactions</code>, <code>/income/add</code>, <code>/expense/add</code>, <code>/edit/[id]</code>, <code>/duplicate/[id]</code>, <code>/export-ledger</code></td><td><code>can_manage_erp_finances</code></td></tr>
+    <tr><td>Purchases</td><td><code>/erp/farm/purchases</code>, <code>/add</code>, <code>/edit/[id]</code></td><td><code>can_manage_erp_sales</code></td></tr>
+    <tr><td>Inventory</td><td><code>/erp/farm/inventory</code>, <code>/add</code>, <code>/edit/[id]</code></td><td><code>can_manage_erp_inventory</code></td></tr>
+</table>
+
+<h2>CLI</h2>
+
+<table>
+    <tr><th>Command</th><th>Input</th><th>Action</th></tr>
+    <tr><td><code>./pindro farm:import-finance</code></td><td>JSON on standard input. End input with Ctrl+D.</td><td>Create finance transactions from <code>data[2].data</code>.</td></tr>
+    <tr><td><code>./pindro farm:import-health</code></td><td>JSON on standard input. End input with Ctrl+D.</td><td>Create health records for matching pigs.</td></tr>
+</table>
+
+<h2>Signals and slots</h2>
+
+<p>The plugin emits <code>farm.*</code> signals when records are created or updated, for example <code>farm.pig.created</code>, <code>farm.barn.updated</code>, and <code>farm.transaction.recorded</code>. Slot classes in <code>src/Slot/</code> ship pre-wired to their natural signals. You can change the wiring at <code>/admin/signals</code>.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td><code>can_manage_erp_farms</code></td><td>Dashboard, facilities, barns, and pens.</td></tr>
+    <tr><td><code>can_manage_erp_pigs</code></td><td>Pig records and weights.</td></tr>
+    <tr><td><code>can_manage_erp_health</code></td><td>Vaccinations and treatments.</td></tr>
+    <tr><td><code>can_manage_erp_feeding</code></td><td>Feeding, silos, and formulas.</td></tr>
+    <tr><td><code>can_manage_erp_finances</code></td><td>Transactions and ledger export.</td></tr>
+    <tr><td><code>can_manage_erp_breeding</code></td><td>Insemination and farrowing.</td></tr>
+    <tr><td><code>can_manage_erp_inventory</code></td><td>Inventory records.</td></tr>
+    <tr><td><code>can_manage_erp_sales</code></td><td>Purchase orders.</td></tr>
+    <tr><td><code>db.pf.full</code></td><td>Full ERP database access.</td></tr>
+</table>
