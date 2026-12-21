@@ -1,0 +1,56 @@
+<h1>Chat Window Plugin</h1>
+
+<p>The <code>chat_window</code> plugin adds a customer chat widget, a support panel for agents, and a WebSocket server for live messages.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/chat_window</code><br>
+    <strong>Plugin key:</strong> <code>chat_window</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Tables:</strong> <code>chat_item</code>, <code>chat_item_data</code>, <code>customer</code>, <code>support_team_member</code>
+</div>
+
+<h2>Install</h2>
+
+<ol>
+    <li>Install and enable the plugin.</li>
+    <li>Create the tables from the files in <code>mysql/</code>.</li>
+    <li>Set the socket values in the environment: <code>SOCKET_ACTIVATED</code>, <code>SOCKET_HOST</code>, and <code>SOCKET_PORT</code>.</li>
+    <li>Start the WebSocket server with <code>./pindro chat:server</code>.</li>
+</ol>
+
+<div class="note">
+    If <code>SOCKET_ACTIVATED</code>, <code>SOCKET_HOST</code>, or <code>SOCKET_PORT</code> is empty, the server does not start and prints <code>socket server not activated</code>.
+</div>
+
+<h2>Routes</h2>
+
+<table>
+    <tr><th>Route</th><th>Method</th><th>Permission</th><th>Action</th></tr>
+    <tr><td><code>/api/chat/customer</code></td><td>GET, POST</td><td><code>can_start_chat</code>, <code>can_manage_chat_support</code>, or <code>can_access_chat_panel</code></td><td>Start or continue a customer chat.</td></tr>
+    <tr><td><code>/chat/panel</code></td><td>GET, POST</td><td><code>can_manage_chat_support</code> or <code>can_access_chat_panel</code></td><td>Open the support panel and view chat items.</td></tr>
+    <tr><td><code>/chat/panel/agent/register</code></td><td>GET, POST</td><td><code>can_manage_chat_support</code></td><td>Register as a support agent.</td></tr>
+</table>
+
+<p>The support panel also appears in the admin sidebar as <strong>Support panel</strong> for users with <code>can_access_chat_panel</code>.</p>
+
+<h2>Permissions</h2>
+
+<table>
+    <tr><th>Permission</th><th>Description</th></tr>
+    <tr><td><code>can_start_chat</code></td><td>Start a chat as a site user.</td></tr>
+    <tr><td><code>can_access_chat_panel</code></td><td>View the support panel.</td></tr>
+    <tr><td><code>can_manage_chat_support</code></td><td>Full support panel access, including agent registration and assignment.</td></tr>
+    <tr><td><code>db.chat.full</code></td><td>Full access to all chat tables. Given to <code>super_admin</code> and <code>admin</code>.</td></tr>
+    <tr><td><code>db.chat.item.read</code> / <code>db.chat.item.write</code></td><td>Read or write chat items. Given to <code>moderator</code>.</td></tr>
+    <tr><td><code>db.chat.customer.read</code></td><td>Read customer records. Given to <code>moderator</code>.</td></tr>
+</table>
+
+<h2>Services</h2>
+
+<table>
+    <tr><th>Service</th><th>Class</th><th>Use</th></tr>
+    <tr><td><code>chat.customer</code></td><td><code>Customer</code></td><td>Create and load customers.</td></tr>
+    <tr><td><code>chat.item.manager</code></td><td><code>ChatItem</code></td><td>Create, fetch, update, and delete chat items. Assign agents.</td></tr>
+    <tr><td><code>chat.item.content.manager</code></td><td><code>ChatItemContent</code></td><td>Add and read messages inside a chat item.</td></tr>
+    <tr><td><code>chat.agent</code></td><td><code>Agent</code></td><td>Add agents, change status, and list agents.</td></tr>
+</table>
