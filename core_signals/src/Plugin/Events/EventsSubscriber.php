@@ -4,7 +4,6 @@ namespace Simp\Pindrop\Modules\core_signals\src\Plugin\Events;
 
 use Simp\Pindrop\Entity\User\CurrentUser;
 use Simp\Pindrop\Entity\User\User;
-use Simp\Pindrop\Entity\User\UserVerification;
 use Simp\Pindrop\Events\EventEmitter;
 use Simp\Pindrop\Events\EventsSubscriberInterface;
 use Simp\Pindrop\Events\SystemEvents\Events as SystemEvents;
@@ -38,14 +37,6 @@ class EventsSubscriber implements EventsSubscriberInterface
             SystemEvents::USER_CREATED => [$this, 'onUserCreated'],
             SystemEvents::USER_UPDATED => [$this, 'onUserUpdated'],
             SystemEvents::USER_DELETED => [$this, 'onUserDeleted'],
-
-                // Entity lifecycle
-            SystemEvents::ENTITY_CREATING => [$this, 'onEntityCreating'],
-            SystemEvents::ENTITY_CREATED => [$this, 'onEntityCreated'],
-            SystemEvents::ENTITY_UPDATING => [$this, 'onEntityUpdating'],
-            SystemEvents::ENTITY_UPDATED => [$this, 'onEntityUpdated'],
-            SystemEvents::ENTITY_DELETED => [$this, 'onEntityDeleted'],
-            SystemEvents::ENTITY_SAVED => [$this, 'onEntitySaved'],
 
                 // Plugin lifecycle
             SystemEvents::PLUGIN_INSTALLED => [$this, 'onPluginInstalled'],

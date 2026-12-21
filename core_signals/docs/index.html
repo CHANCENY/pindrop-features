@@ -1,0 +1,53 @@
+<h1>Core Signals Plugin</h1>
+
+<p>The <code>core_signals</code> plugin declares the built-in signals and slots for the Pindrop ecosystem. It connects framework events to the signals bus and supplies ready-to-use slots for logging, email, webhooks, and cache clearing.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/core_signals</code><br>
+    <strong>Plugin key:</strong> <code>core_signals</code><br>
+    <strong>Version:</strong> 1.0.0<br>
+    <strong>Dependencies:</strong> <code>signals_slots</code>
+</div>
+
+<h2>Signals</h2>
+
+<p>These signals are emitted by the plugin's event subscriber when the matching framework event occurs.</p>
+
+<table>
+    <tr><th>Group</th><th>Signals</th></tr>
+    <tr><td>User</td><td><code>core.user.login</code>, <code>core.user.logout</code>, <code>core.user.login_failed</code>, <code>core.user.password_reset</code>, <code>core.user.registered</code>, <code>core.user.updated</code>, <code>core.user.deleted</code></td></tr>
+    <tr><td>Entity</td><td><code>core.entity.creating</code>, <code>core.entity.created</code>, <code>core.entity.updating</code>, <code>core.entity.updated</code>, <code>core.entity.deleted</code>, <code>core.entity.saved</code></td></tr>
+    <tr><td>Plugin</td><td><code>core.plugin.installed</code>, <code>core.plugin.uninstalled</code></td></tr>
+    <tr><td>Request</td><td><code>core.request.received</code></td></tr>
+    <tr><td>Commerce (declare only)</td><td><code>core.order.placed</code>, <code>core.order.paid</code>, <code>core.order.shipped</code>, <code>core.order.cancelled</code>, <code>core.order.refunded</code>, <code>core.product.created</code>, <code>core.product.updated</code>, <code>core.product.low_stock</code>, <code>core.product.out_of_stock</code></td></tr>
+</table>
+
+<div class="note">
+    Commerce signals are declared here, but this plugin does not emit them. A commerce plugin must emit them with <code>SignalBus::emit()</code>.
+</div>
+
+<h2>Slots</h2>
+
+<table>
+    <tr><th>Slot</th><th>Class</th><th>Action</th></tr>
+    <tr><td><code>core.slot.log_info</code></td><td><code>LogInfoSlot</code></td><td>Write an info log entry.</td></tr>
+    <tr><td><code>core.slot.log_warning</code></td><td><code>LogWarningSlot</code></td><td>Write a warning log entry.</td></tr>
+    <tr><td><code>core.slot.log_error</code></td><td><code>LogErrorSlot</code></td><td>Write an error log entry.</td></tr>
+    <tr><td><code>core.slot.log_to_file</code></td><td><code>LogToFileSlot</code></td><td>Append a message to a log file.</td></tr>
+    <tr><td><code>core.slot.log_to_audit</code></td><td><code>LogToAuditSlot</code></td><td>Write an entry to the audit log.</td></tr>
+    <tr><td><code>core.slot.send_email</code></td><td><code>SendEmailSlot</code></td><td>Send an email message.</td></tr>
+    <tr><td><code>core.slot.notify_admin</code></td><td><code>NotifyAdminSlot</code></td><td>Send a notice to the site admin.</td></tr>
+    <tr><td><code>core.slot.dispatch_webhook</code></td><td><code>DispatchWebhookSlot</code></td><td>Send a webhook request.</td></tr>
+    <tr><td><code>core.slot.clear_twig_cache</code></td><td><code>ClearTwigCacheSlot</code></td><td>Clear the Twig template cache.</td></tr>
+    <tr><td><code>core.slot.clear_plugin_cache</code></td><td><code>ClearPluginCacheSlot</code></td><td>Clear the plugin cache.</td></tr>
+</table>
+
+<h2>Usage</h2>
+
+<ol>
+    <li>Install and enable <code>signals_slots</code>, then <code>core_signals</code>.</li>
+    <li>Open the <strong>Signals &amp; Slots</strong> admin page at <code>/admin/signals</code>.</li>
+    <li>Connect a signal to a slot. The slots in this plugin are listed as available targets.</li>
+</ol>
+
+<p>Slots are defensive. If a payload key is missing, the slot skips the work or writes a warning. It does not stop the request.</p>
