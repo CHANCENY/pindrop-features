@@ -1,0 +1,29 @@
+<h1>System Logs</h1>
+
+<p>The admin plugin provides a log viewer at <code>/admin/logs</code>. It requires <code>can_view_system_logs</code>. Clearing logs uses <code>POST /admin/logs/clear</code> and requires <code>can_clear_system_logs</code>.</p>
+
+<h2>Supported log drivers</h2>
+
+<p>The viewer works only when <code>LOG_DRIVER</code> is <code>file</code> or <code>database</code>. Other drivers return a 404 response with a message.</p>
+
+<table>
+    <tr><th>Driver</th><th>Source</th><th>Clear action</th></tr>
+    <tr><td><code>file</code></td><td>The configured log file path from <code>logger.config</code>.</td><td>Calls <code>logger.file.clearLog()</code>.</td></tr>
+    <tr><td><code>database</code></td><td>The <code>logs</code> table.</td><td>Deletes all rows from the <code>logs</code> table.</td></tr>
+</table>
+
+<h2>List behavior</h2>
+
+<ul>
+    <li>Ten entries are shown per page. The <code>page</code> query parameter selects the page.</li>
+    <li>Database logs are read newest first by <code>datetime</code>. Columns: datetime, level, channel, message, context, exception_class, and exception_message.</li>
+    <li>File logs are parsed by the pattern <code>[datetime] LEVEL: message</code>. Lines that do not match are still shown as raw messages.</li>
+</ul>
+
+<h2>Permissions in the page</h2>
+
+<p>The template receives <code>can_clear_logs</code> from the current user's <code>can_clear_system_logs</code> permission. The clear button is shown only to users who have it.</p>
+
+<div class="note">
+    After a successful clear, the controller shows the message "System logs have been cleared." and redirects back to <code>/admin/logs</code>.
+</div>

@@ -1,0 +1,85 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Authentication Providers{% endblock %}
+
+{% block content %}
+
+<style>
+    .am-alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+    .am-ok  { border-color: #2e7d32; background: rgba(46, 125, 50, .12); }
+    .am-err { border-color: #c62828; background: rgba(198, 40, 40, .12); }
+    .am-table-wrap { overflow-x: auto; border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; }
+    .am-table { width: 100%; border-collapse: collapse; }
+    .am-table th, .am-table td { padding: .6rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128, 128, 128, .25); }
+    .am-table tr:last-child td { border-bottom: 0; }
+    .am-table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; opacity: .7; white-space: nowrap; }
+    .am-badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid rgba(128, 128, 128, .5); }
+    .am-badge-active { border-color: #2e7d32; color: #2e7d32; }
+    .am-btn { display: inline-block; padding: .35rem .75rem; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .6); background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; text-decoration: none; }
+    .am-btn:hover { background: rgba(128, 128, 128, .15); }
+    .am-empty { padding: 2rem 1rem; text-align: center; border: 1px dashed rgba(128, 128, 128, .5); border-radius: 6px; }
+</style>
+
+<div>
+    <h1>Authentication Providers</h1>
+    <p>Enable the auth provider that handles sign-in. A provider with <strong>Active</strong> status loads its form on the login page.</p>
+
+    {% if status_message %}
+        <div class="am-alert am-ok" role="status">{{ status_message }}</div>
+    {% endif %}
+    {% if error %}
+        <div class="am-alert am-err" role="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if providers is empty %}
+        <div class="am-empty">
+            <p><strong>No auth providers are registered.</strong></p>
+            <p>Install and enable a plugin with an <code>auth.provider.yml</code> file.</p>
+        </div>
+    {% else %}
+        <div class="am-table-wrap">
+            <table class="am-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Provider</th>
+                        <th scope="col">ID</th>
+                        <th scope="col">Class</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for provider in providers %}
+                        <tr>
+                            <td>{{ provider.label }}</td>
+                            <td><code>{{ provider.id }}</code></td>
+                            <td><code>{{ provider.class }}</code></td>
+                            <td>
+                                {% if provider.is_active %}
+                                    <span class="am-badge am-badge-active">Active</span>
+                                {% else %}
+                                    <span class="am-badge">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if provider.is_active %}
+                                    <form method="post" action="{{ disable_url }}/{{ provider.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token }}">
+                                        <button type="submit" class="am-btn">Disable</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{{ enable_url }}/{{ provider.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token }}">
+                                        <button type="submit" class="am-btn">Enable</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

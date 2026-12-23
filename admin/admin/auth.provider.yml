@@ -1,0 +1,6 @@
+admin.normal:
+  provider_class: Simp\Pindrop\Modules\admin\src\Auth\NormalAuthentication
+  status: true
+admin.passwordless:
+  provider_class: Simp\Pindrop\Modules\admin\src\Auth\PasswordLessAuthProvider
+  status: true

@@ -1,0 +1,15 @@
+admin.global:
+  theme:
+    css:
+      /themes/admin/assets/fontawesome-free-7.1.0-web/css/all.min.css: {}
+      /themes/admin/assets/css/admin.css: {}
+      /themes/admin/assets/ckeditor5/ckeditor5.css: {}
+      /themes/admin/assets/flatpickr/flatpickr.min.css: {}
+      /themes/admin/assets/css/autocomplete.css: {}
+      /themes/admin/assets/tagify-4.36.0/dist/tagify.css: {}
+      /modules/contrib/admin/assets/modal.css: {}
+      /modules/contrib/admin/assets/media.css: {}
+    js:
+      /themes/admin/assets/jquery-4.0.0.min.js: {}
+      /themes/admin/assets/fontawesome-free-7.1.0-web/js/all.min.js: {}
+      /themes/admin/assets/js/behavior.js: {type: module }

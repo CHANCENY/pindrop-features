@@ -1,0 +1,56 @@
+<h1>Authentication</h1>
+
+<p>The admin plugin provides login, logout, registration, email verification, and password reset pages. These routes are public and do not require a permission.</p>
+
+<h2>Login flow</h2>
+
+<ol>
+    <li>A user submits email and password to <code>/user/login</code>.</li>
+    <li>The controller loads the user by email and verifies the password.</li>
+    <li>Banned and suspended accounts are rejected.</li>
+    <li>When two-factor is enabled in settings, the controller stores the provider and user in the session and redirects to the 2FA page.</li>
+    <li>On success, the controller creates a session, sets a secure <code>session_id</code> cookie for 24 hours, and redirects to the user profile or the configured login redirect.</li>
+    <li>On failure, the controller logs the error and fires <code>AUTH_LOGIN_FAILED</code>.</li>
+</ol>
+<h2>Registration flow</h2>
+
+<ol>
+    <li>A user submits username, email, password, and password confirmation to <code>/user/register</code>.</li>
+    <li>The controller checks required fields, matching passwords, email format, and duplicate username or email.</li>
+    <li>The new user gets role <code>user</code> and status <code>pending</code>.</li>
+    <li>The controller creates an email verification token and sends the verification email.</li>
+    <li>The user is redirected to <code>/user/login?message=registration_success</code>.</li>
+</ol>
+
+<h2>Email verification</h2>
+
+<p><code>/user/verify-email/{token}</code> validates the token, marks the email as verified, and activates a <code>pending</code> user.</p>
+
+<h2>Password reset</h2>
+
+<ol>
+    <li><code>/user/forgot-password</code> creates a reset token and sends a reset email. The response does not reveal whether the email exists.</li>
+    <li><code>/user/reset-password/{token}</code> validates the token, checks the password fields, saves the new password, marks the token used, and revokes all other sessions for the user.</li>
+    <li>The controller fires <code>AUTH_PASSWORD_RESET</code> and redirects to <code>/user/login?message=password_reset_success</code>.</li>
+</ol>
+
+<h2>Logout</h2>
+
+<p><code>/user/logout</code> deletes the current session record, clears the <code>session_id</code> cookie, and redirects to <code>/user/login</code>.</p>
+
+<h2>Page overrides</h2>
+
+<p><code>AdminController</code> reads three settings in the <code>user.admin.settings</code> setting object:</p>
+
+<table>
+    <tr><th>Setting</th><th>Effect</th></tr>
+    <tr><td><code>login_page</code></td><td>Route used instead of the built-in login controller.</td></tr>
+    <tr><td><code>register_page</code></td><td>Route used instead of the built-in registration controller.</td></tr>
+    <tr><td><code>forgot_password</code></td><td>Route used instead of the built-in forgot password controller.</td></tr>
+</table>
+
+<p>When a route is set, the login, register, or forgot password request runs that route's controller instead. Edit these values on the admin Settings page.</p>
+
+<div class="info-box">
+    The login redirect setting from <code>admin.settings</code> sets where a user goes after login. When it is empty, the user profile route is used.
+</div>

@@ -1,0 +1,58 @@
+groups:
+  admin:
+    admin.dashboard:
+      icon: fa fa-dashboard
+      permissions:
+      - can_administer_menus
+      route: admin.dashboard
+      title: Dashboard
+      weight: 1
+    plugins:
+      icon: fa fa-plug
+      permissions:
+      - can_administer_menus
+      route: admin.plugins
+      title: Plugins
+      weight: 4
+    settings:
+      icon: fa fa-gear
+      permissions:
+      - can_administer_menus
+      route: admin.settings
+      title: Settings
+      weight: 5
+    users:
+      icon: fa fa-users
+      permissions:
+      - can_administer_menus
+      route: admin.users
+      title: Users
+      weight: 3
+    local_mails:
+      icon: fa fa-inbox
+      permissions:
+        - can_administer_menus
+      route: AdminAttributeRouteController.localMailsListing
+      title: Local Mails
+      weight: 4
+    auth_providers:
+      icon: fa fa-key
+      permissions:
+        - can_administer_menus
+      route: AuthManagerController.auth_manager_list
+      title: Auth Providers
+      weight: 7
+    logs:
+      icon: fa fa-list-alt
+      permissions:
+        - can_view_system_logs
+      route: admin.logs
+      title: System Logs
+      weight: 6
+    help_center:
+      icon: fa fa-circle-info
+      permissions:
+        - can_access_admin_help_docs
+      route: DocumentationController.documentation
+      title: Help Center
+      weight: 12

@@ -1,0 +1,9 @@
+settings:
+  name: Admin Settings
+  class: Simp\Pindrop\Modules\admin\src\Plugin\AdminSettings
+two_factor:
+  name: Two Factor Settings
+  class: Simp\Pindrop\Modules\admin\src\Plugin\TwoFactorSettings
+user_admin_setting:
+  name: "Account Login/Register/Forgot Password Overriding"
+  class: Simp\Pindrop\Modules\admin\src\Plugin\Events\UserSettings

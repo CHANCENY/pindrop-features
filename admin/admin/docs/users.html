@@ -1,0 +1,53 @@
+<h1>Users</h1>
+
+<p>The admin plugin manages users under <code>/admin/users</code>. Routes require <code>can_administer_users</code> unless noted.</p>
+
+<h2>User pages</h2>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Action</th></tr>
+    <tr><td><code>/admin/users</code></td><td>GET</td><td>Paginated user list. Query parameters: <code>page</code> (default 1) and <code>limit</code> (default 20).</td></tr>
+    <tr><td><code>/admin/users/create</code></td><td>GET, POST</td><td>Create a user. Required fields: username, email, password. Role defaults to <code>user</code>, status defaults to <code>active</code>.</td></tr>
+    <tr><td><code>/admin/users/{user_id}</code></td><td>GET</td><td>View user details.</td></tr>
+    <tr><td><code>/admin/users/{user_id}/edit</code></td><td>GET, POST</td><td>Edit username, email, password, role, and status.</td></tr>
+    <tr><td><code>/admin/users/{user_id}/delete</code></td><td>GET, POST</td><td>Confirm and delete a user.</td></tr>
+    <tr><td><code>/admin/users/{user_id}/toggle</code></td><td>POST</td><td>Toggle status between active and inactive. Returns JSON.</td></tr>
+    <tr><td><code>/admin/users/bulk</code></td><td>POST</td><td>Run one action on many users.</td></tr>
+    <tr><td><code>/admin/users/{user_id}/permissions</code></td><td>GET, POST</td><td>Manage one user's permissions (<code>can_administer_permissions</code>).</td></tr>
+    <tr><td><code>/admin/users/permissions</code></td><td>GET, POST</td><td>Manage role permissions (<code>can_administer_permissions</code>).</td></tr>
+    <tr><td><code>/user/{user_id}</code></td><td>GET</td><td>Public profile page. A user sees their own profile; admins see any profile (<code>can_manage_own_profile</code>).</td></tr>
+</table>
+
+<h2>Valid roles and statuses</h2>
+
+<table>
+    <tr><th>Field</th><th>Values</th></tr>
+    <tr><td>role</td><td><code>super_admin</code>, <code>admin</code>, <code>moderator</code>, <code>user</code> (plus plugin roles such as <code>editor</code> and <code>content_manager</code>)</td></tr>
+    <tr><td>status</td><td><code>active</code>, <code>pending</code>, <code>inactive</code>, <code>suspended</code></td></tr>
+</table>
+
+<h2>Bulk import</h2>
+
+<p>Download a template package at <code>/admin/users/import-template</code>. The ZIP contains a CSV template, an XLSX template, and a README file.</p>
+
+<table>
+    <tr><th>Column</th><th>Required</th><th>Notes</th></tr>
+    <tr><td><code>username</code></td><td>Yes</td><td>Must be unique.</td></tr>
+    <tr><td><code>email</code></td><td>Yes</td><td>Must be valid and unique.</td></tr>
+    <tr><td><code>first_name</code></td><td>No</td><td>User first name.</td></tr>
+    <tr><td><code>last_name</code></td><td>No</td><td>User last name.</td></tr>
+    <tr><td><code>role</code></td><td>No</td><td><code>user</code>, <code>moderator</code>, <code>admin</code>, or <code>super_admin</code>.</td></tr>
+    <tr><td><code>status</code></td><td>No</td><td><code>pending</code>, <code>active</code>, or <code>inactive</code>.</td></tr>
+</table>
+
+<p>Import flow:</p>
+
+<ol>
+    <li>Upload a <code>.csv</code>, <code>.xlsx</code>, or <code>.xls</code> file to <code>/admin/users/import-preview</code> to validate it and see a preview.</li>
+    <li>Upload the same file to <code>/admin/users/import</code> with the options <code>skip_duplicates</code>, <code>send_welcome_email</code>, and <code>require_password_reset</code>.</li>
+    <li>Duplicates by username or email are skipped when <code>skip_duplicates</code> is set.</li>
+</ol>
+
+<div class="note">
+    CSV files are read with <code>Shuchkin\SimpleCSV</code> when it is installed, with a native PHP parser as fallback. Excel files use <code>Shuchkin\SimpleXLSX</code> and <code>SimpleXLS</code>.
+</div>

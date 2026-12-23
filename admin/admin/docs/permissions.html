@@ -1,0 +1,62 @@
+<h1>Permissions and Roles</h1>
+
+<p>The admin plugin defines default role permissions, extra roles, and database permission rules. The <code>AuthMiddleware</code> checks these permissions on each request.</p>
+
+<h2>How access is checked</h2>
+
+<ol>
+    <li>The route declares its required permission keys under <code>requirements._permission</code> or in the <code>AttributeRoute</code> permission option.</li>
+    <li>When no permission is required, access is granted.</li>
+    <li>When there is no current user, the middleware allows the request only if an <code>anonymous</code> permission matches. Otherwise it redirects to <code>user.login</code>.</li>
+    <li>When the user is an admin, access is granted.</li>
+    <li>When the user has one of the required permissions, or the user's role grants one in the general permission set, access is granted.</li>
+    <li>Otherwise the middleware returns an "Access denied" response.</li>
+</ol>
+
+<h2>Default permissions per role</h2>
+
+<table>
+    <tr><th>Permission key</th><th>super_admin</th><th>admin</th><th>moderator</th><th>editor</th></tr>
+    <tr><td><code>db.accounts.full</code></td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td><code>db.accounts.read</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td><code>db.system.read</code></td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td><code>can_manage_plugin_settings</code></td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td><code>can_clear_caches</code></td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td><code>can_view_system_logs</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>can_clear_system_logs</code></td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td><code>can_manage_local_mails</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+</table>
+
+<h2>Roles defined by the plugin</h2>
+
+<table>
+    <tr><th>Role</th><th>Label</th><th>Parent</th><th>Description</th></tr>
+    <tr><td><code>editor</code></td><td>Editor</td><td><code>user</code></td><td>Creates and manages content. No user or system administration access.</td></tr>
+    <tr><td><code>content_manager</code></td><td>Content Manager</td><td><code>moderator</code></td><td>Full control over content and media. No user or system administration access.</td></tr>
+</table>
+
+<h2>Database permission rules</h2>
+
+<p><code>db.permissions.yml</code> maps each database permission key to allowed table operations. Each key must also exist in <code>user.permissions.yml</code>.</p>
+
+<table>
+    <tr><th>Key</th><th>Tables</th><th>Operations</th></tr>
+    <tr><td><code>db.accounts.read</code></td><td><code>accounts</code></td><td>select</td></tr>
+    <tr><td><code>db.accounts.write</code></td><td><code>accounts</code></td><td>insert, update</td></tr>
+    <tr><td><code>db.accounts.delete</code></td><td><code>accounts</code></td><td>delete</td></tr>
+    <tr><td><code>db.accounts.full</code></td><td><code>accounts</code></td><td>select, insert, update, delete</td></tr>
+    <tr><td><code>db.system.read</code></td><td><code>site_settings</code>, <code>logs</code></td><td>select</td></tr>
+    <tr><td><code>can_manage_local_mails</code></td><td><code>local_mails</code></td><td>select, insert, update, delete</td></tr>
+</table>
+
+<div class="info-box">
+    Admins bypass the individual permission check in <code>AuthMiddleware</code>. Use <code>can_manage_own_profile</code> for public profile access and <code>can_access_admin_panel</code> for the dashboard.
+</div>
+
+<h2>Managing permissions in the UI</h2>
+
+<ul>
+    <li><code>/admin/users/{id}/permissions</code> — assign permissions to one user. Requires <code>can_administer_permissions</code>.</li>
+    <li><code>/admin/users/permissions</code> — assign permissions to roles. Requires <code>can_administer_permissions</code>.</li>
+    <li><code>/admin/users</code> — user list and role changes. Requires <code>can_administer_users</code>.</li>
+</ul>

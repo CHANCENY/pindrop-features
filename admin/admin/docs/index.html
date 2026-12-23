@@ -1,0 +1,70 @@
+<h1>Admin Plugin</h1>
+
+<p>The <code>admin</code> plugin is the back-office for Pindrop. It supplies the admin dashboard, user management, plugin management, settings, two-factor authentication, media handling, system logs, and the help center.</p>
+
+<div class="info-box">
+    <strong>Module location:</strong> <code>modules/contrib/admin</code><br>
+    <strong>Plugin key:</strong> <code>admin</code><br>
+    <strong>Version:</strong> 1.0.0
+</div>
+
+<h2>What the plugin provides</h2>
+
+<table>
+    <tr><th>Area</th><th>Routes</th><th>Guide</th></tr>
+    <tr><td>Dashboard and home page</td><td><code>/</code>, <code>/admin</code></td><td>Routes</td></tr>
+    <tr><td>User management and import</td><td><code>/admin/users</code></td><td>Users</td></tr>
+    <tr><td>Authentication and account recovery</td><td><code>/user/*</code>, <code>/auth/2fa/*</code></td><td>Authentication</td></tr>
+    <tr><td>Two-factor authentication</td><td><code>/auth/2fa/*</code></td><td>Two-Factor Authentication</td></tr>
+    <tr><td>Plugin management</td><td><code>/admin/plugins</code></td><td>Plugins</td></tr>
+    <tr><td>Site settings</td><td><code>/admin/settings</code></td><td>Settings</td></tr>
+    <tr><td>Media and chunked uploads</td><td><code>/media/*</code>, <code>/internal/upload/*</code></td><td>Media and Uploads</td></tr>
+    <tr><td>System logs</td><td><code>/admin/logs</code></td><td>System Logs</td></tr>
+    <tr><td>Help center</td><td><code>/admin/help/center</code></td><td>Help Center</td></tr>
+</table>
+
+<h2>Plugin configuration files</h2>
+
+<table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>info.yml</code></td><td>Plugin name, description, version, author, and license.</td></tr>
+    <tr><td><code>routing.yml</code></td><td>YAML routes for the dashboard, users, plugins, settings, auth, uploads, logs, and internal APIs.</td></tr>
+    <tr><td><code>menu.yml</code></td><td>Admin sidebar entries and their permissions.</td></tr>
+    <tr><td><code>services.yml</code></td><td>Registers <code>admin.service</code> and <code>internal.autocomplete</code>.</td></tr>
+    <tr><td><code>settings.config.yml</code></td><td>Settings form handlers shown on the Settings page.</td></tr>
+    <tr><td><code>user.permissions.yml</code></td><td>Default permissions for the <code>super_admin</code>, <code>admin</code>, <code>moderator</code>, and <code>editor</code> roles.</td></tr>
+    <tr><td><code>user.roles.yml</code></td><td>Adds the <code>editor</code> and <code>content_manager</code> roles.</td></tr>
+    <tr><td><code>db.permissions.yml</code></td><td>Maps database permission keys to table operations.</td></tr>
+    <tr><td><code>middleware.yml</code></td><td>Registers the admin authentication and permission middleware.</td></tr>
+    <tr><td><code>autocomplete.yml</code></td><td>Registers internal autocomplete handlers for users and routes.</td></tr>
+    <tr><td><code>two_factor.provider.yml</code></td><td>Registers the Google Authenticator provider.</td></tr>
+    <tr><td><code>twig.extensions.yml</code></td><td>Registers the Twig extension that exposes <code>admin_docs_list()</code>.</td></tr>
+    <tr><td><code>libraries.assets.yml</code></td><td>Asset library definitions used by admin templates.</td></tr>
+    <tr><td><code>assets/</code></td><td>Plugin-owned CSS for media and modal components.</td></tr>
+    <tr><td><code>templates/</code></td><td>Twig templates, mail templates, the help center layout, and import templates.</td></tr>
+    <tr><td><code>docs/</code></td><td>HTML documentation files shown in the Help Center.</td></tr>
+</table>
+
+<h2>Main source classes</h2>
+
+<table>
+    <tr><th>Class</th><th>Responsibility</th></tr>
+    <tr><td><code>Controller\AdminController</code></td><td>Dashboard, settings, users, import, login, registration, password reset, email verification, permissions, address fields, autocomplete, CSRF token, and 2FA endpoints.</td></tr>
+    <tr><td><code>Controller\PluginController</code></td><td>Plugin list, install (local or GitHub), upload, enable, disable, configure, uninstall, and scan.</td></tr>
+    <tr><td><code>Controller\LogsController</code></td><td>Read and clear system logs from file or database storage.</td></tr>
+    <tr><td><code>Controller\UploadFileController</code></td><td>Chunked uploads, session file lists, and permanent file deletion.</td></tr>
+    <tr><td><code>Routes\DocumentationController</code></td><td>Help center page and documentation content delivery.</td></tr>
+    <tr><td><code>Routes\MediaController</code></td><td>Media window listing, file upload, and file picker JSON endpoint.</td></tr>
+    <tr><td><code>Routes\AdminAttributeRouteController</code></td><td>Terms route and local mail listing.</td></tr>
+    <tr><td><code>Services\AdminService</code></td><td>Plugin lifecycle helpers and plugin statistics.</td></tr>
+    <tr><td><code>Services\AutoCompleteService</code></td><td>Runs autocomplete handlers registered by enabled plugins.</td></tr>
+    <tr><td><code>Middleware\AuthMiddleware</code></td><td>Checks the required permissions on each admin route.</td></tr>
+    <tr><td><code>Plugin\AdminSettings</code>, <code>TwoFactorSettings</code>, <code>Events\UserSettings</code></td><td>Settings forms and save handlers.</td></tr>
+    <tr><td><code>TwoFactor\TwoFactorGoogleAuthenticator</code></td><td>Google Authenticator provider for 2FA.</td></tr>
+    <tr><td><code>Address\AddressFormatter</code></td><td>Builds address form fields from the <code>commerceguys/addressing</code> library.</td></tr>
+    <tr><td><code>Form\ContentEntityForm</code></td><td>Form builder for admin content entities.</td></tr>
+</table>
+
+<div class="warning">
+    The admin plugin cannot be disabled or uninstalled from the plugin manager. The route layer also depends on it to reach the admin area.
+</div>

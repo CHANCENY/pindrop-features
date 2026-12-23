@@ -1,0 +1,58 @@
+<h1>Plugins</h1>
+
+<p>The admin plugin includes a plugin manager UI at <code>/admin/plugins</code>. All plugin management routes require <code>can_administer_plugins</code>.</p>
+
+<h2>Plugin actions</h2>
+
+<table>
+    <tr><th>Path</th><th>Methods</th><th>Action</th></tr>
+    <tr><td><code>/admin/plugins</code></td><td>GET</td><td>List all plugins with their status.</td></tr>
+    <tr><td><code>/admin/plugins/scan</code></td><td>POST</td><td>Rediscover plugins on disk and install new ones. Returns JSON counts and plugin IDs.</td></tr>
+    <tr><td><code>/admin/plugins/install</code></td><td>GET, POST</td><td>Show the install page and list available plugins, including branches from the GitHub feature catalog. POST installs a plugin from <code>source=local</code> or <code>source=github</code>.</td></tr>
+    <tr><td><code>/admin/plugins/install/{plugin}</code></td><td>GET, POST</td><td>Install a named plugin from the given source.</td></tr>
+    <tr><td><code>/admin/plugins/upload</code></td><td>POST</td><td>Upload and install a plugin archive.</td></tr>
+    <tr><td><code>/admin/plugins/enable/{plugin}</code></td><td>POST</td><td>Enable an installed plugin. Returns JSON.</td></tr>
+    <tr><td><code>/admin/plugins/disable/{plugin}</code></td><td>POST</td><td>Disable an enabled plugin. Returns JSON.</td></tr>
+    <tr><td><code>/admin/plugins/config/{plugin}</code></td><td>GET, POST</td><td>Show and save plugin configuration.</td></tr>
+    <tr><td><code>/admin/plugins/uninstall/{plugin}</code></td><td>GET, POST</td><td>Uninstall a plugin. Returns JSON.</td></tr>
+</table>
+
+<h2>GitHub catalog</h2>
+
+<p>The install page reads branches from the GitHub repository <code>CHANCENY/pindrop-features</code>. Each branch name is a plugin ID. The catalog response is cached in <code>var/cache/plugins/github-feature-branches.json</code> for one hour. If GitHub is not reachable, the last cached list is shown.</p>
+
+<p>A GitHub install:</p>
+
+<ol>
+    <li>Checks the plugin ID format.</li>
+    <li>Clones the matching branch with Git.</li>
+    <li>Validates the plugin <code>info.yml</code>.</li>
+    <li>Moves the plugin folder to <code>modules/contrib/{plugin}</code>.</li>
+    <li>Rediscovers plugins and installs the new plugin.</li>
+    <li>Removes the temporary download directory.</li>
+</ol>
+
+<h2>Archive upload</h2>
+
+<p><code>/admin/plugins/upload</code> accepts ZIP, TAR, and GZ archives up to 10 MB. The archive must contain a plugin directory with <code>info.yml</code>. The plugin is moved into <code>modules/contrib</code>, rediscovered, and installed.</p>
+
+<h2>Protections</h2>
+
+<ul>
+    <li>The <code>admin</code> plugin cannot be disabled.</li>
+    <li>The <code>admin</code> plugin cannot be uninstalled.</li>
+    <li>A plugin directory is not overwritten when a plugin with the same name already exists.</li>
+</ul>
+
+<h2>AdminService methods</h2>
+
+<table>
+    <tr><th>Method</th><th>Purpose</th></tr>
+    <tr><td><code>getPlugins()</code></td><td>Returns all plugins from the plugin manager.</td></tr>
+    <tr><td><code>getPlugin($name)</code></td><td>Returns one plugin or <code>null</code>.</td></tr>
+    <tr><td><code>installPlugin($name)</code></td><td>Installs a discovered plugin.</td></tr>
+    <tr><td><code>uninstallPlugin($name)</code></td><td>Uninstalls a plugin, except <code>admin</code>.</td></tr>
+    <tr><td><code>enablePlugin($name)</code></td><td>Enables an installed plugin.</td></tr>
+    <tr><td><code>disablePlugin($name)</code></td><td>Disables an enabled plugin, except <code>admin</code>.</td></tr>
+    <tr><td><code>getPluginStats()</code></td><td>Returns total, enabled, and disabled plugin counts.</td></tr>
+</table>
