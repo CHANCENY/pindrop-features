@@ -95,6 +95,13 @@ class UploadFileController extends ControllerBase
                         $result = $this->file_system_service->getFileSystem()->move($tempFilePath, $permanent_filename);
 
                         if ($result) {
+                            // Optional image style requested by the upload field.
+                            $requestedStyle = null;
+                            if (isset($data["config"]["imageStyle"]) && is_string($data["config"]["imageStyle"])) {
+                                $requestedStyle = $data["config"]["imageStyle"];
+                            } elseif (isset($data["config"]["image_style"]) && is_string($data["config"]["image_style"])) {
+                                $requestedStyle = $data["config"]["image_style"];
+                            }
 
                         /**
                          * @var CurrentUser $currentUser
@@ -119,11 +126,37 @@ class UploadFileController extends ControllerBase
 
                             $file->save();
 
+                            $styledUrl = null;
+                            if ($requestedStyle !== null) {
+                                try {
+                                    $container = \getAppContainer();
+                                    $pluginEnabled = false;
+                                    if ($container->has('plugin.manager')) {
+                                        $pluginEnabled = $container->get('plugin.manager')->isPluginEnabled('image_style');
+                                    }
+                                    if ($pluginEnabled && $container->has('image_style.style')) {
+                                        /** @var \Simp\Pindrop\Modules\image_style\src\Plugin\Style $styleService */
+                                        $styleService = $container->get('image_style.style');
+                                        $results = $styleService->generateForUri($permanent_filename, [$requestedStyle]);
+                                        foreach ($results as $result) {
+                                            if (($result['style'] ?? '') === $requestedStyle && !empty($result['uri'])) {
+                                                $styledUrl = $this->file_system_service->getFileSystem()->getPublicUrl($result['uri']);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                } catch (\Throwable $e) {
+                                    // Keep upload successful even if styling fails.
+                                }
+                            }
+
                             $array = [
                                 'file' => $file->getFilename(),
                                 'size' => $file->getFilesize(),
                                 'path' => $file->getPublicUrl(),
                                 'id'   => $file->getId(),
+                                'image_style' => $requestedStyle,
+                                'styled_path' => $styledUrl,
                             ];
 
                             $uploadedFiles = SessionStorage::get($uploadKey) ?? [];

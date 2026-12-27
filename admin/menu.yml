@@ -35,6 +35,13 @@ groups:
       route: AdminAttributeRouteController.localMailsListing
       title: Local Mails
       weight: 4
+    auth_providers:
+      icon: fa fa-key
+      permissions:
+        - can_administer_menus
+      route: AuthManagerController.auth_manager_list
+      title: Auth Providers
+      weight: 7
     logs:
       icon: fa fa-list-alt
       permissions:

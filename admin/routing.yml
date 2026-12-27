@@ -407,7 +407,9 @@ user.login:
   - GET
   - POST
   path: /user/login
-  requirements: {}
+  requirements:
+    - roles:
+      - anonymous
 
 user.logout:
   defaults:

@@ -25,6 +25,19 @@
 
   </div>
 
+   <div class="file">
+    <label for="file4">Blur image</label>
+    <input type="file" id="file4" name="file4" placeholder="Enter text">
+<noscript>
+      {
+      "allowedTypes": ["image/png", "image/jpeg", "image/jpg"],
+      "maxSize": 10000000,
+      "multiple":true,
+      "imageStyle":"blur_image"
+      }
+    </noscript>
+  </div>
+
   <label for="date">Date</label>
   <input type="date" id="date" name="date">
 
@@ -32,13 +45,14 @@
   <input type="text" id="title" name="title" placeholder="Enter text">
 
   <div class="file">
-    <label for="file">File</label>
+    <label for="file">Thumbnail</label>
     <input type="file" id="file" name="file" placeholder="Enter text">
     <noscript>
       {
       "allowedTypes": ["image/png", "image/jpeg", "image/jpg"],
       "maxSize": 10000000,
-      "multiple":true
+      "multiple":true,
+      "imageStyle":"thumbnail"
       }
     </noscript>
   </div>

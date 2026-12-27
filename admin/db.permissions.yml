@@ -50,17 +50,77 @@ db.accounts.full:
       - insert
       - update
       - delete
-
-db.system.read:
-  description: 'Read access to system-level tables managed by this plugin.'
-  owned_by: admin
+db.system.read_write:
+  description: 'Read and write access to system-level tables managed by this plugin.'
+  owned_by: core
   tables:
+    users:
+      - select
+      - insert
+      - update
+      - delete
+    user_session:
+      - select
+      - insert
+      - update
+      - delete
+    php_sessions:
+      - select
+      - insert
+      - update
+      - delete
     site_settings:
       - select
+      - insert
+      - update
+      - delete
+    system_information:
+      - select
+      - insert
+      - update
+      - delete
+    user_verification_tokens:
+      - select
+      - insert
+      - update
+      - delete
+    nodes:
+      - select
+      - insert
+      - update
+      - delete
+    node_data:
+      - select
+      - insert
+      - update
+      - delete
+    file_managed:
+      - select
+      - insert
+      - update
+      - delete
     logs:
       - select
+      - insert
+      - update
+      - delete
+    general_permissions:
+      - select
+      - insert
+      - update
+      - delete
+    system_caching_contexts:
+      - select
+      - insert
+      - update
+      - delete
 can_manage_local_mails:
   description: "Read/write the local_mails"
   owned_by: admin
   tables:
     local_mails: [select,update,insert,delete]
+can_manage_system_cache:
+  description: "Read/Write cache"
+  owned_by: admin
+  tables:
+    system_caching_contexts: [select,update,insert,delete]

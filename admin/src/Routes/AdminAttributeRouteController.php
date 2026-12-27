@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Simp\Pindrop\Modules\admin\src\Routes;
 
 use Simp\Pindrop\Controller\ControllerBase;
+use Simp\Pindrop\Entity\User\CurrentUser;
+use Simp\Pindrop\Entity\User\UserVerification;
 use Simp\Pindrop\Mail\LocalMailServer;
+use Simp\Pindrop\Message\Message;
 use Simp\Pindrop\Routing\AttributeRoute;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Throwable;
 
 class AdminAttributeRouteController extends ControllerBase
 {
@@ -158,5 +162,40 @@ class AdminAttributeRouteController extends ControllerBase
         $given = (string) $request->request->get('_token', '');
 
         return $expected !== '' && hash_equals($expected, $given);
+    }
+
+    #[AttributeRoute('/user/email/login', ['GET'])]
+    public function loginViaEmail(Request $request, string $route_name, array $options)
+    {
+        $token = $request->query->get('token');
+        $message = null;
+        if (!empty($token)) {
+            $verification = UserVerification::findByToken(getAppContainer()->get('database'),
+            getAppContainer()->get('logger'), $token);
+
+            if ($verification && $verification->markAsUsed()) {
+                $user = $verification->getUser();
+                if ($user->canLogin()) {
+                    try{
+                        $response = CurrentUser::setCurrentUserByUser($user, $request);
+                        if ($response instanceof RedirectResponse) {
+                            $response->send();
+                        }
+                    }catch(Throwable $e) {
+                        $message = $e->getMessage();
+                    }
+                }
+                else {
+                    $message = "Your account seems not blocked or unverified";
+                }
+            }
+            else {
+                $message = "Sorry token is corrupt";
+            }
+        }
+        else {
+            $message = "token is missing";
+        }
+        return $this->renderString($message);
     }
 }

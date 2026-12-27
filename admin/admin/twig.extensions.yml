@@ -1,2 +1,0 @@
-cron.twig:
-  class: Simp\Pindrop\Modules\admin\src\Plugin\Twig\TwigExtension
