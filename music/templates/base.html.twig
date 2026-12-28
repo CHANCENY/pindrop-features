@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{% block title %}Music{% endblock %}</title>
     <meta name="theme-color" content="#0f0f0f">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/modules/music/assets/css/music.css">
+    <link rel="stylesheet" href="{{ plugin_asset('music', 'css', 'all.min.css') }}">
+    <link rel="stylesheet" href="{{ plugin_asset('music', 'css', 'music.css') }}">
     {% if seo_meta is defined %}
         <meta name="description" content="{{ seo_meta.description }}">
         <link rel="canonical" href="{{ seo_meta.canonical }}">
@@ -128,9 +128,9 @@
 #}
 
 <script type="module" src="/themes/admin/assets/js/behavior.js"></script>
-<script src="/modules/mobile_app/assets/js/idiomorph.min.js"></script>
-<script src="/modules/mobile_app/assets/js/engine.js"></script>
-<script src="/modules/music/assets/js/music-player.js" defer></script>
+<script src="{{plugin_asset('mobile_app', 'js', 'idiomorph.min.js')}}"></script>
+<script src="{{plugin_asset('mobile_app', 'js', 'engine.js')}}"></script>
+<script src="{{ plugin_asset('mobile_app', 'js', 'music-player.js')}}" defer></script>
 
 </body>
 </html>
