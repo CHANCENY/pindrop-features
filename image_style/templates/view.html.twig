@@ -1,0 +1,101 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Image style: {{ style.label }}{% endblock %}
+
+{% block content %}
+<style>
+    .is-page { max-width: 1000px; }
+    .is-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .is-head h1 { margin: 0 0 .25rem; font-size: 1.5rem; color: #14283d; }
+    .is-head p { margin: 0; color: #607086; }
+    .is-btn { display: inline-block; padding: .5rem .9rem; border-radius: 6px; border: 1px solid #dce4ec; background: #fff; color: #172b4d; font: inherit; font-size: .9rem; text-decoration: none; cursor: pointer; }
+    .is-btn:hover { background: #f3f6f9; }
+    .is-btn-primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .is-btn-primary:hover { background: #115e59; border-color: #115e59; }
+    .is-btn-danger { color: #b42318; border-color: #f1c4c0; }
+    .is-btn-danger:hover { background: #fdf2f1; }
+    .is-alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+    .is-alert-warn { border-color: #b45309; background: rgba(180, 83, 9, .1); color: #b45309; }
+    .is-card { background: #fff; border: 1px solid #dce4ec; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+    .is-card-head { padding: .75rem 1rem; background: #f3f6f9; border-bottom: 1px solid #dce4ec; font-weight: 600; color: #14283d; }
+    .is-card-body { padding: .9rem 1rem; }
+    .is-table { width: 100%; border-collapse: collapse; }
+    .is-table th, .is-table td { padding: .6rem .9rem; text-align: left; border-bottom: 1px solid #dce4ec; vertical-align: top; }
+    .is-table tr:last-child td { border-bottom: 0; }
+    .is-table th { background: #f3f6f9; color: #607086; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; color: #14283d; }
+    .is-effects { margin: 0; padding-left: 1.1rem; }
+    .is-effects li { margin-bottom: .35rem; }
+    .is-muted { color: #607086; margin: 0; }
+</style>
+
+<div class="is-page">
+    <div class="is-head">
+        <div>
+            <h1>{{ style.label }}</h1>
+            <p>Machine name: <span class="is-code">{{ style.name }}</span></p>
+        </div>
+        <div>
+            <a href="{{ list_url }}" class="is-btn">Back to list</a>
+            <a href="{{ edit_url }}" class="is-btn is-btn-primary">Edit</a>
+            <a href="{{ delete_url }}" class="is-btn is-btn-danger">Delete</a>
+        </div>
+    </div>
+
+    {% if not processor_available %}
+        <div class="is-alert is-alert-warn" role="status">
+            ffmpeg and ffprobe are not available. Derivatives cannot be generated on this server.
+        </div>
+    {% endif %}
+
+    {% if style.description %}
+        <div class="is-card">
+            <div class="is-card-head">Description</div>
+            <div class="is-card-body">{{ style.description }}</div>
+        </div>
+    {% endif %}
+
+    <div class="is-card">
+        <div class="is-card-head">Effects (run in order)</div>
+        <table class="is-table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Operation</th>
+                    <th scope="col">Arguments</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.number }}</td>
+                        <td>
+                            {{ row.label }}
+                            <div class="is-code">{{ row.method }}</div>
+                        </td>
+                        <td>
+                            {% if row.args is empty %}
+                                <span class="is-muted">No arguments.</span>
+                            {% else %}
+                                <ul class="is-effects">
+                                    {% for arg in row.args %}
+                                        <li><strong>{{ arg.label }}:</strong> <span class="is-code">{{ arg.value }}</span></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="is-card">
+        <div class="is-card-head">Derivative path</div>
+        <div class="is-card-body">
+            <p class="is-muted">Derivatives are made on <span class="is-code">file.created</span> through Signals &amp; Slots, and removed on <span class="is-code">file.deleted</span>. Moves and copies update the files too.</p>
+            <p class="is-code">{{ derivative_pattern }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

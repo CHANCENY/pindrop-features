@@ -1,0 +1,338 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<style>
+    .is-page { max-width: 1000px; }
+    .is-head { margin-bottom: 1rem; }
+    .is-head h1 { margin: 0 0 .25rem; font-size: 1.5rem; color: #14283d; }
+    .is-head p { margin: 0; color: #607086; }
+    .is-card { background: #fff; border: 1px solid #dce4ec; border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .is-field { display: flex; flex-direction: column; gap: .25rem; margin-bottom: .85rem; }
+    .is-field > span { font-size: .85rem; font-weight: 600; color: #172b4d; }
+    .is-field .is-hint { font-size: .78rem; color: #607086; font-weight: 400; }
+    .is-input, select.is-input, textarea.is-input {
+        width: 100%; box-sizing: border-box; padding: .5rem .6rem; border: 1px solid #dce4ec;
+        border-radius: 6px; font: inherit; color: #172b4d; background: #fff;
+    }
+    .is-input:focus { outline: 2px solid #0f766e; outline-offset: 1px; }
+    .is-input[readonly] { background: #f3f6f9; color: #607086; }
+    .is-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    .is-effect { border: 1px solid #dce4ec; border-radius: 8px; padding: .85rem; margin-bottom: .85rem; background: #f9fbfc; }
+    .is-effect-head { display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+    .is-effect-number { font-size: .8rem; color: #607086; min-width: 1.5rem; }
+    .is-effect-head select { flex: 1; }
+    .is-params { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .6rem; }
+    .is-params .is-field { margin-bottom: 0; }
+    .is-params .is-full { grid-column: 1 / -1; }
+    .is-btn { display: inline-block; padding: .5rem .9rem; border-radius: 6px; border: 1px solid #dce4ec; background: #fff; color: #172b4d; font: inherit; font-size: .9rem; text-decoration: none; cursor: pointer; }
+    .is-btn:hover { background: #f3f6f9; }
+    .is-btn-primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .is-btn-primary:hover { background: #115e59; border-color: #115e59; }
+    .is-btn-danger { color: #b42318; border-color: #f1c4c0; padding: .3rem .6rem; font-size: .82rem; }
+    .is-btn-danger:hover { background: #fdf2f1; }
+    .is-actions { display: flex; gap: .5rem; align-items: center; }
+    .is-alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid #b42318; background: rgba(180, 35, 24, .1); color: #b42318; }
+    .is-alert-warn { border-color: #b45309; background: rgba(180, 83, 9, .1); color: #b45309; }
+    .is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; color: #14283d; }
+    .is-muted { color: #607086; margin: 0; font-size: .85rem; }
+</style>
+
+<div class="is-page">
+    <div class="is-head">
+        <h1>{{ mode == 'edit' ? 'Edit image style' : 'Create image style' }}</h1>
+        <p>Effects run in order. Each effect calls one ImageProcessor method. The output file of one effect is the input of the next.</p>
+    </div>
+
+    {% if not processor_available %}
+        <div class="is-alert is-alert-warn" role="status">
+            ffmpeg and ffprobe are not available. You can save the style, but derivatives cannot be generated.
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="is-alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ form_action }}" id="is-form">
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+
+        <div class="is-card">
+            <div class="is-row2">
+                <label class="is-field">
+                    <span>Label *</span>
+                    <input class="is-input" type="text" name="label" value="{{ label }}" maxlength="120" required>
+                    <span class="is-hint">Shown in the admin list and in templates.</span>
+                </label>
+                <label class="is-field">
+                    <span>Machine name *</span>
+                    <input class="is-input" type="text" name="name" value="{{ name }}" maxlength="64"
+                           {% if mode == 'edit' %}readonly{% else %}required pattern="[a-z][a-z0-9_]{1,63}"{% endif %}>
+                    <span class="is-hint">
+                        {% if mode == 'edit' %}
+                            The machine name of an existing style cannot change. File: <span class="is-code">image_style.{{ name }}.yml</span>
+                        {% else %}
+                            Lowercase letters, digits and underscores. File: <span class="is-code">image_style.{name}.yml</span>
+                        {% endif %}
+                    </span>
+                </label>
+            </div>
+            <label class="is-field">
+                <span>Description</span>
+                <textarea class="is-input" name="description" rows="2" maxlength="500">{{ description }}</textarea>
+            </label>
+        </div>
+
+        <div class="is-card">
+            <h2 style="margin:0 0 .75rem;font-size:1.05rem;color:#14283d;">Stream wrapper (optional)</h2>
+            <div class="is-row2">
+                <label class="is-field">
+                    <span>Stream wrapper</span>
+                    <input class="is-input" type="text" name="stream_wrapper" value="{{ stream_wrapper }}" placeholder="public://">
+                    <span class="is-hint">Protocol for derivatives, e.g. public:// or private://. Leave empty to use public://.</span>
+                </label>
+                <label class="is-field">
+                    <span>Base path</span>
+                    <input class="is-input" type="text" name="base_path" value="{{ base_path }}" placeholder="sites/default/files">
+                    <span class="is-hint">Needed only for a custom wrapper. Used to register the wrapper.</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="is-card">
+            <h2 style="margin:0 0 .75rem;font-size:1.05rem;color:#14283d;">Effects</h2>
+            <div id="is-effects"></div>
+            <p class="is-muted" id="is-empty-note" style="display:none;">No effects yet. Add at least one.</p>
+            <button type="button" class="is-btn" id="is-add-effect">+ Add effect</button>
+        </div>
+
+        <div class="is-actions">
+            <button type="submit" class="is-btn is-btn-primary">Save image style</button>
+            <a href="{{ cancel_url }}" class="is-btn">Cancel</a>
+        </div>
+    </form>
+
+    <template id="is-effect-row">
+        <div class="is-effect">
+            <div class="is-effect-head">
+                <span class="is-effect-number"></span>
+                <select class="is-input is-method" aria-label="Operation"></select>
+                <button type="button" class="is-btn is-btn-danger is-remove">Remove</button>
+            </div>
+            <div class="is-params"></div>
+        </div>
+    </template>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const operations = {{ operations_json|raw }};
+    const initialEffects = {{ effects_json|raw }};
+    const extensions = ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif', 'avif', 'tiff', 'ico', 'apng', 'mp4'];
+    const container = document.getElementById('is-effects');
+    const emptyNote = document.getElementById('is-empty-note');
+    const rowTemplate = document.getElementById('is-effect-row');
+    let nextIndex = Array.isArray(initialEffects) ? initialEffects.length : 0;
+
+    function updateEmptyNote() {
+        emptyNote.style.display = container.querySelector('.is-effect') ? 'none' : 'block';
+    }
+
+    function methodSelect(selected) {
+        const select = document.createElement('select');
+        select.className = 'is-input is-method';
+
+        const blank = document.createElement('option');
+        blank.value = '';
+        blank.textContent = '-- Choose an operation --';
+        select.appendChild(blank);
+
+        const groups = {};
+        Object.keys(operations).forEach(function (method) {
+            const def = operations[method];
+            if (!groups[def.group]) {
+                groups[def.group] = document.createElement('optgroup');
+                groups[def.group].label = def.group;
+            }
+            const option = document.createElement('option');
+            option.value = method;
+            option.textContent = def.label + ' (' + method + ')';
+            groups[def.group].appendChild(option);
+        });
+        Object.keys(groups).forEach(function (group) {
+            select.appendChild(groups[group]);
+        });
+
+        select.value = selected || '';
+        return select;
+    }
+
+    function makeField(row, key, param, value) {
+        const field = document.createElement('label');
+        field.className = 'is-field' + ((param.type === 'files' || param.type === 'string') ? ' is-full' : '');
+
+        const caption = document.createElement('span');
+        caption.textContent = param.label + (param.required ? ' *' : '');
+        field.appendChild(caption);
+
+        let input;
+        if (param.type === 'enum') {
+            input = document.createElement('select');
+            input.className = 'is-input';
+            (param.options || []).forEach(function (opt) {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                input.appendChild(option);
+            });
+        } else if (param.type === 'files') {
+            input = document.createElement('textarea');
+            input.className = 'is-input';
+            input.rows = 3;
+            input.placeholder = 'public://uploads/a.jpg';
+        } else {
+            input = document.createElement('input');
+            input.className = 'is-input';
+            if (param.type === 'int' || param.type === 'float') {
+                input.type = 'number';
+                input.step = param.type === 'int' ? '1' : 'any';
+                if (param.min !== undefined && param.min !== null) input.min = param.min;
+                if (param.max !== undefined && param.max !== null) input.max = param.max;
+            } else {
+                input.type = 'text';
+            }
+        }
+
+        input.name = 'effects[' + row.dataset.index + '][args][' + key + ']';
+
+        if (value !== undefined && value !== null) {
+            input.value = Array.isArray(value) ? value.join('\n') : String(value);
+        } else if (param.default !== undefined && param.default !== null) {
+            input.value = String(param.default);
+        }
+
+        field.appendChild(input);
+
+        if (param.hint) {
+            const hint = document.createElement('span');
+            hint.className = 'is-hint';
+            hint.textContent = param.hint;
+            field.appendChild(hint);
+        }
+
+        return field;
+    }
+
+    function extensionField(row, value) {
+        const field = document.createElement('label');
+        field.className = 'is-field';
+        const caption = document.createElement('span');
+        caption.textContent = 'Output extension';
+        field.appendChild(caption);
+
+        const select = document.createElement('select');
+        select.className = 'is-input';
+        select.name = 'effects[' + row.dataset.index + '][args][extension]';
+
+        const blank = document.createElement('option');
+        blank.value = '';
+        blank.textContent = 'Keep current format';
+        select.appendChild(blank);
+
+        extensions.forEach(function (ext) {
+            const option = document.createElement('option');
+            option.value = ext;
+            option.textContent = ext;
+            select.appendChild(option);
+        });
+
+        if (value) select.value = String(value);
+        field.appendChild(select);
+
+        const hint = document.createElement('span');
+        hint.className = 'is-hint';
+        hint.textContent = 'Example: choose webp to convert.';
+        field.appendChild(hint);
+
+        return field;
+    }
+
+    function renderParams(row, method, values) {
+        const paramsEl = row.querySelector('.is-params');
+        paramsEl.innerHTML = '';
+        const select = row.querySelector('.is-method');
+        select.name = 'effects[' + row.dataset.index + '][method]';
+
+        const def = operations[method];
+        if (!def) return;
+
+        const values0 = values || {};
+        Object.keys(def.params || {}).forEach(function (key) {
+            paramsEl.appendChild(makeField(row, key, def.params[key], values0[key]));
+        });
+
+        if (def.ext && def.output && !(def.params && def.params.extension)) {
+            paramsEl.appendChild(extensionField(row, values0.extension));
+        }
+
+        if (!paramsEl.children.length) {
+            const note = document.createElement('p');
+            note.className = 'is-muted';
+            note.textContent = 'This operation has no arguments.';
+            paramsEl.appendChild(note);
+        }
+    }
+
+    function collectValues(row) {
+        const values = {};
+        row.querySelectorAll('.is-params [name]').forEach(function (input) {
+            const match = input.name.match(/\[args\]\[([^\]]+)\]$/);
+            if (match && input.value !== '') {
+                values[match[1]] = input.value;
+            }
+        });
+        return values;
+    }
+
+    function createRow(effect) {
+        const row = rowTemplate.content.firstElementChild.cloneNode(true);
+        row.dataset.index = String(nextIndex++);
+
+        const select = row.querySelector('.is-method');
+        const fresh = methodSelect(effect && effect.method ? effect.method : '');
+        select.parentNode.replaceChild(fresh, select);
+
+        fresh.addEventListener('change', function () {
+            const previous = collectValues(row);
+            renderParams(row, fresh.value, previous);
+        });
+
+        row.querySelector('.is-remove').addEventListener('click', function () {
+            row.remove();
+            updateEmptyNote();
+        });
+
+        container.appendChild(row);
+        renderParams(row, fresh.value, effect && effect.args ? effect.args : {});
+        updateEmptyNote();
+        return row;
+    }
+
+    if (Array.isArray(initialEffects)) {
+        initialEffects.forEach(function (effect) {
+            createRow(effect);
+        });
+    }
+
+    document.getElementById('is-add-effect').addEventListener('click', function () {
+        const row = createRow(null);
+        row.querySelector('.is-method').focus();
+    });
+
+    updateEmptyNote();
+})();
+</script>
+{% endblock %}

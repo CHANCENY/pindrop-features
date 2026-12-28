@@ -1,0 +1,21 @@
+image_style.processor:
+  class: Simp\Pindrop\Modules\image_style\src\Plugin\ImageProcessor
+  arguments:
+    - "@plugin.manager"
+  tags:
+    - image_style
+
+image_style.manager:
+  class: Simp\Pindrop\Modules\image_style\src\Plugin\ImageStyleManager
+  arguments: []
+  tags:
+    - image_style
+
+image_style.style:
+  class: Simp\Pindrop\Modules\image_style\src\Plugin\Style
+  arguments:
+    - "@image_style.manager"
+    - "@image_style.processor"
+    - "@filesystem"
+  tags:
+    - image_style

@@ -1,0 +1,4 @@
+image_style.derive:
+  name: "Image Style: Create derivatives"
+  description: "Create the image style derivatives for one file."
+  plugin: image_style

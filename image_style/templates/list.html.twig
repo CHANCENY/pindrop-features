@@ -1,0 +1,93 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Image Styles{% endblock %}
+
+{% block content %}
+<style>
+    .is-page { max-width: 1100px; }
+    .is-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .is-head h1 { margin: 0 0 .25rem; font-size: 1.5rem; color: #14283d; }
+    .is-head p { margin: 0; color: #607086; }
+    .is-btn { display: inline-block; padding: .5rem .9rem; border-radius: 6px; border: 1px solid #dce4ec; background: #fff; color: #172b4d; font: inherit; font-size: .9rem; text-decoration: none; cursor: pointer; }
+    .is-btn:hover { background: #f3f6f9; }
+    .is-btn-primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .is-btn-primary:hover { background: #115e59; border-color: #115e59; }
+    .is-btn-danger { color: #b42318; border-color: #f1c4c0; }
+    .is-btn-danger:hover { background: #fdf2f1; }
+    .is-btn-sm { padding: .3rem .6rem; font-size: .82rem; }
+    .is-alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+    .is-alert-ok { border-color: #15803d; background: rgba(21, 128, 61, .1); color: #15803d; }
+    .is-alert-warn { border-color: #b45309; background: rgba(180, 83, 9, .1); color: #b45309; }
+    .is-alert-err { border-color: #b42318; background: rgba(180, 35, 24, .1); color: #b42318; }
+    .is-card { background: #fff; border: 1px solid #dce4ec; border-radius: 8px; overflow: hidden; }
+    .is-table { width: 100%; border-collapse: collapse; }
+    .is-table th, .is-table td { padding: .7rem .9rem; text-align: left; border-bottom: 1px solid #dce4ec; vertical-align: middle; }
+    .is-table tr:last-child td { border-bottom: 0; }
+    .is-table th { background: #f3f6f9; color: #607086; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .is-table td.is-actions { white-space: nowrap; }
+    .is-table td.is-actions a { margin-right: .35rem; }
+    .is-empty { padding: 2rem 1rem; text-align: center; color: #607086; }
+    .is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; color: #14283d; }
+    .is-badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; background: #f3f6f9; color: #172b4d; border: 1px solid #dce4ec; }
+</style>
+
+<div class="is-page">
+    <div class="is-head">
+        <div>
+            <h1>Image Styles</h1>
+            <p>Each image style is one config file: <span class="is-code">image_style.{name}.yml</span>. Effects run in order through ImageProcessor (ffmpeg).</p>
+        </div>
+        <a href="{{ create_url }}" class="is-btn is-btn-primary">+ New image style</a>
+    </div>
+
+    {% if status_message %}
+        <div class="is-alert is-alert-ok" role="status">{{ status_message }}</div>
+    {% endif %}
+    {% if error %}
+        <div class="is-alert is-alert-err" role="alert">{{ error }}</div>
+    {% endif %}
+    {% if not processor_available %}
+        <div class="is-alert is-alert-warn" role="status">
+            ffmpeg and ffprobe are not available. You can create and edit styles, but derivatives cannot be generated.
+        </div>
+    {% endif %}
+
+    {% if styles is empty %}
+        <div class="is-card is-empty">
+            <p><strong>No image styles yet.</strong></p>
+            <p>Create a style to generate derivatives under <span class="is-code">public://styles/{style}/...</span>.</p>
+            <p><a href="{{ create_url }}" class="is-btn is-btn-primary">+ New image style</a></p>
+        </div>
+    {% else %}
+        <div class="is-card">
+            <table class="is-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Label</th>
+                        <th scope="col">Machine name</th>
+                        <th scope="col">Effects</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for style in styles %}
+                        <tr>
+                            <td>
+                                <strong>{{ style.label }}</strong>
+                                {% if style.description %}<div class="is-code">{{ style.description }}</div>{% endif %}
+                            </td>
+                            <td><span class="is-code">{{ style.name }}</span></td>
+                            <td><span class="is-badge">{{ style.effect_count }} effect{{ style.effect_count == 1 ? '' : 's' }}</span></td>
+                            <td class="is-actions">
+                                <a class="is-btn is-btn-sm" href="{{ url('image_style.view', {name: style.name}) }}">View</a>
+                                <a class="is-btn is-btn-sm" href="{{ url('image_style.edit', {name: style.name}) }}">Edit</a>
+                                <a class="is-btn is-btn-sm is-btn-danger" href="{{ url('image_style.delete', {name: style.name}) }}">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

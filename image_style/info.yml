@@ -1,0 +1,10 @@
+name: "Image Styles"
+description: "This plugin provide image styles confinguration settings"
+version: 1.0.0
+author: "Pin drop Team"
+website: "https://pindrop.dev"
+license: "MIT"
+dependencies:
+  - cron
+  - signals_slots
+  - ffmpeg_worker

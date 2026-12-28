@@ -1,0 +1,40 @@
+{% extends "templates/base.twig" %}
+
+{% block title %}Delete image style: {{ style.label }}{% endblock %}
+
+{% block content %}
+<style>
+    .is-page { max-width: 640px; }
+    .is-card { background: #fff; border: 1px solid #dce4ec; border-radius: 8px; padding: 1.25rem; }
+    .is-card h1 { margin: 0 0 .5rem; font-size: 1.35rem; color: #14283d; }
+    .is-card p { color: #172b4d; }
+    .is-btn { display: inline-block; padding: .5rem .9rem; border-radius: 6px; border: 1px solid #dce4ec; background: #fff; color: #172b4d; font: inherit; font-size: .9rem; text-decoration: none; cursor: pointer; }
+    .is-btn:hover { background: #f3f6f9; }
+    .is-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+    .is-btn-danger:hover { background: #8f1c13; border-color: #8f1c13; }
+    .is-alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid #b42318; background: rgba(180, 35, 24, .1); color: #b42318; }
+    .is-actions { display: flex; gap: .5rem; margin-top: 1rem; }
+    .is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; color: #14283d; }
+</style>
+
+<div class="is-page">
+    <div class="is-card">
+        <h1>Delete image style "{{ style.label }}"?</h1>
+
+        {% if error %}
+            <div class="is-alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <p>The config file <span class="is-code">image_style.{{ style.name }}.yml</span> will be removed. This cannot be undone.</p>
+        <p>{{ style.effects|length }} effect{{ style.effects|length == 1 ? '' : 's' }} will be lost.</p>
+
+        <form method="post" action="{{ form_action }}">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <div class="is-actions">
+                <button type="submit" class="is-btn is-btn-danger">Delete</button>
+                <a href="{{ cancel_url }}" class="is-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

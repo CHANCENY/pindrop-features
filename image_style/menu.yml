@@ -1,0 +1,9 @@
+groups:
+  admin:
+    image_styles:
+      icon: fa fa-image
+      permissions:
+        - can_manage_image_styles
+      route: image_style.list
+      title: Image Styles
+      weight: 8

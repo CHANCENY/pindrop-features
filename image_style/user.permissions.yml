@@ -1,0 +1,9 @@
+super_admin:
+  can_manage_image_styles:
+    title: 'Can manage image styles'
+    description: 'Create, view, edit and delete image styles.'
+
+admin:
+  can_manage_image_styles:
+    title: 'Can manage image styles'
+    description: 'Create, view, edit and delete image styles.'

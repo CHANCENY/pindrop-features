@@ -1,0 +1,5 @@
+image_style.generate_derivatives:
+  name: "Image Style: Generate derivatives"
+  description: "Run every image style on the file in the payload."
+  class: Simp\Pindrop\Modules\image_style\src\Slot\GenerateDerivativesSlot
+  plugin: image_style

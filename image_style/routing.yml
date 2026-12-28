@@ -1,0 +1,44 @@
+image_style.list:
+  path: '/admin/image-styles'
+  methods: ['GET']
+  defaults:
+    _controller: Simp\Pindrop\Modules\image_style\src\Routes\ImageStyleController::index
+  requirements:
+    _permission:
+      - can_manage_image_styles
+
+image_style.view:
+  path: '/admin/image-styles/[name:string]'
+  methods: ['GET']
+  defaults:
+    _controller: Simp\Pindrop\Modules\image_style\src\Routes\ImageStyleController::view
+  requirements:
+    _permission:
+      - can_manage_image_styles
+
+image_style.create:
+  path: '/admin/image-styles/create'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: Simp\Pindrop\Modules\image_style\src\Routes\ImageStyleController::createStyle
+  requirements:
+    _permission:
+      - can_manage_image_styles
+
+image_style.edit:
+  path: '/admin/image-styles/[name:string]/edit'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: Simp\Pindrop\Modules\image_style\src\Routes\ImageStyleController::edit
+  requirements:
+    _permission:
+      - can_manage_image_styles
+
+image_style.delete:
+  path: '/admin/image-styles/[name:string]/delete'
+  methods: ['GET', 'POST']
+  defaults:
+    _controller: Simp\Pindrop\Modules\image_style\src\Routes\ImageStyleController::delete
+  requirements:
+    _permission:
+      - can_manage_image_styles
