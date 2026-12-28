@@ -222,4 +222,9 @@ class SunnifyLinks
 
         return $status;
     }
+
+    public function clearAll() 
+    {
+        return $this->database->table(self::TABLE)->delete();
+    }
 }

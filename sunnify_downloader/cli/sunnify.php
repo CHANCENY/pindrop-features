@@ -31,6 +31,7 @@ return [
         $printer->printLine('sunnify:download -u <url> [-d <dir>] [-n <name>]  One-off download, not using the queue.');
         $printer->printLine('sunnify:run                                       Process the next pending queued link now.');
     },
+    'sunnify:clear'   => 'sunnify_cli_clear'
 ];
 
 /** Value following $flag in the raw argv array, wherever that array sits in $values. */
@@ -223,4 +224,17 @@ function sunnify_cli_run(\CLIPrinter $printer, ...$values): void
             }
         }
     }
+}
+
+function sunnify_cli_clear(\CLIPrinter $printer, ...$values) {
+    /** @var SunnifyLinks $links */
+    $links = \getAppContainer()->get('sunnify.links');
+    $all_links = $links->all();
+    $printer->printLine("Cleaning in progress", GREEN);
+    $printer->eachWithProgress($all_links,function($item) use($links) {
+        $links->delete($item['id']);
+        usleep(100000);
+    });
+
+    $printer->printLine("Cleaning done!", GREEN);
 }
