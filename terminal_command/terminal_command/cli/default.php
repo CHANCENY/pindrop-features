@@ -6,14 +6,14 @@ use Simp\Pindrop\Database\Database;
 use Simp\Pindrop\Plugin\PluginManager;
 use Symfony\Component\Yaml\Yaml;
 
-$files = array_diff(scandir(__DIR__ ."/includes"), [".",".."]);
+$files = array_diff(scandir(__DIR__ . "/includes"), [".", ".."]);
 
 $commands = [];
 foreach ($files as $file) {
     $path = __DIR__ . DIRECTORY_SEPARATOR . "includes" . DIRECTORY_SEPARATOR . $file;
 
     $cc = require_once $path;
-    
+
 
     if (is_array($cc)) {
         $commands = array_merge($commands, $cc);
@@ -25,12 +25,12 @@ foreach ($files as $file) {
 $printer = new \CLIPrinter();
 
 return [
-    'site'      => 'siteInformation',
+    'site' => 'siteInformation',
     'site:name' => 'siteInformGet',
-    'env'       => 'systemEnvironment',
-    'db:test'   => 'dbTest',
+    'env' => 'systemEnvironment',
+    'db:test' => 'dbTest',
     'db:schema:create' => 'dbSchemaCreate',
-    'plugins'   => 'getPlugins',
+    'plugins' => 'getPlugins',
     'plugin:install' => 'installPlugin',
     'plugin:uninstall' => 'uninstallPlugin',
     'plugin:enable' => 'enablePlugin',
@@ -38,6 +38,7 @@ return [
     'plugin:download' => 'downloadPlugin',
     'plugin:remove' => 'removePlugin',
     'plugin:create' => 'createPlugin',
+    'plugin:update' => 'downloadAndReplace',
     ...$commands
 ];
 
@@ -93,21 +94,21 @@ function systemEnvironment(CLIPrinter $printer, ...$values): void
 
     $rows = [['KEY', 'VALUE']];
 
-    foreach ($_ENV as $key=>$value) {
+    foreach ($_ENV as $key => $value) {
         $rows[] = [$key, $value];
     }
 
-    $printer->printTable($rows, [GREEN,GREEN]);
+    $printer->printTable($rows, [GREEN, GREEN]);
 }
 
 function dbTest(CLIPrinter $printer, ...$values): void
 {
-    try{
+    try {
         /** @var Database $database **/
         $database = \getAppContainer()->get('database');
-        $printer->printLine("Connection: ". $database->getPdo() instanceof PDO, GREEN);
+        $printer->printLine("Connection: " . $database->getPdo() instanceof PDO, GREEN);
 
-    }catch (Throwable $exception){
+    } catch (Throwable $exception) {
         $printer->printLine($exception->getMessage(), RED);
     }
 }
@@ -123,10 +124,10 @@ function dbSchemaCreate(CLIPrinter $printer, ...$values): void
     $selectedTable = $printer->askChoice("Which schema do you wish to create?", $tables, -1);
 
     if ($selectedTable === "ALL") {
-        $returns  =  $schemaHandler->createTables();
-        $results = [ ["FILE", "STATUS"] ];
+        $returns = $schemaHandler->createTables();
+        $results = [["FILE", "STATUS"]];
         foreach ($returns as $return) {
-            $results[] = [ $return['table'], ($return['success'] === true) ? 'created' : 'failed' ];
+            $results[] = [$return['table'], ($return['success'] === true) ? 'created' : 'failed'];
         }
         $printer->printTable($results);
         return;
@@ -134,9 +135,9 @@ function dbSchemaCreate(CLIPrinter $printer, ...$values): void
 
     $filename = pathinfo($selectedTable, PATHINFO_FILENAME);
     $returns = $schemaHandler->createTables([$filename]);
-    $results = [ ["FILE", "STATUS"] ];
+    $results = [["FILE", "STATUS"]];
     foreach ($returns as $return) {
-        $results[] = [ $return['table'], ($return['success'] === true) ? 'created' : 'failed' ];
+        $results[] = [$return['table'], ($return['success'] === true) ? 'created' : 'failed'];
     }
     $printer->printTable($results);
 }
@@ -150,9 +151,9 @@ function getPlugins(CLIPrinter $printer, ...$values): void
 
         $line = "NAME:{$plugin['id']}\nINSTALLED:{$plugin['installed']}\nENABLED:{$plugin['enabled']}\nLOCATION:{$plugin['path']}\nINFO PATH:{$plugin['info_file']}\n";
 
-        $printer->printLine(str_repeat("_",100), YELLOW);
+        $printer->printLine(str_repeat("_", 100), YELLOW);
         $printer->printLine(trim($line));
-        $printer->printLine(str_repeat("_",100), YELLOW);
+        $printer->printLine(str_repeat("_", 100), YELLOW);
 
     }
 }
@@ -303,54 +304,59 @@ function downloadPlugin(CLIPrinter $printer, ...$values): void
 
     $plugins = $pluginManager->getPlugins();
 
-    if (empty($plugins[$plugin_id])) {
+    $list_plugins = explode(',', $plugin_id);
+
+    foreach ($list_plugins as $plugin_id) {
+        $plugin_id = trim($plugin_id);
+        $plugin_id = trim($plugin_id, ",");
+
+        if (empty($plugins[$plugin_id])) {
 
 
-        $printer->printLine("Downloading..." . $plugin_id, GREEN);
-        $gitBinary = exec("which git");
-        $downloadDir = __DIR__ . DIRECTORY_SEPARATOR . "downloads";
+            $printer->printLine("Downloading..." . $plugin_id, GREEN);
+            $gitBinary = exec("which git");
+            $downloadDir = __DIR__ . DIRECTORY_SEPARATOR . "downloads";
 
-        if (!is_dir($downloadDir)) {
-            mkdir($downloadDir, 0777, true);
-        }
-        if (!is_writable($downloadDir)) {
-            chmod($downloadDir, 0777);
-        }
+            if (!is_dir($downloadDir)) {
+                mkdir($downloadDir, 0777, true);
+            }
+            if (!is_writable($downloadDir)) {
+                chmod($downloadDir, 0777);
+            }
 
-        if (str_ends_with($gitBinary, "git")) {
-            $command = "{$gitBinary} clone -b {$plugin_id} --single-branch https://github.com/CHANCENY/pindrop-features.git {$downloadDir}";
-            $finished = exec($command, $output, $exitCode);
+            if (str_ends_with($gitBinary, "git")) {
+                $command = "{$gitBinary} clone -b {$plugin_id} --single-branch https://github.com/CHANCENY/pindrop-features.git {$downloadDir}";
+                $finished = exec($command, $output, $exitCode);
 
-            sleep(5);
+                sleep(5);
 
-            if ($exitCode === 0) {
-                $pluginsPath = rtrim($pluginManager->getPluginRoot(), DIRECTORY_SEPARATOR)
-                    . DIRECTORY_SEPARATOR . 'contrib';
-                if (!is_dir($pluginsPath)) {
-                    mkdir($pluginsPath, 0777, true);
+                if ($exitCode === 0) {
+                    $pluginsPath = rtrim($pluginManager->getPluginRoot(), DIRECTORY_SEPARATOR)
+                        . DIRECTORY_SEPARATOR . 'contrib';
+                    if (!is_dir($pluginsPath)) {
+                        mkdir($pluginsPath, 0777, true);
+                    }
+
+                    $pluginPath = $pluginsPath . DIRECTORY_SEPARATOR . $plugin_id;
+                    if (rename($downloadDir . DIRECTORY_SEPARATOR . $plugin_id, $pluginPath)) {
+                        $printer->printLine("Plugin downloaded: " . $plugin_id, GREEN);
+                    } else {
+                        $printer->printLine("Failed to movie plugin: " . $plugin_id . " from " . $downloadDir, RED);
+                    }
+
+                    deleteDirectory($downloadDir);
                 }
-
-                $pluginPath = $pluginsPath . DIRECTORY_SEPARATOR . $plugin_id;
-                if (rename($downloadDir.DIRECTORY_SEPARATOR.$plugin_id, $pluginPath)) {
-                    $printer->printLine("Plugin downloaded: " . $plugin_id, GREEN);
-                }
-                else {
-                    $printer->printLine("Failed to movie plugin: " . $plugin_id. " from ".$downloadDir, RED);
-                }
-
-                deleteDirectory($downloadDir);
+            } else {
+                $printer->printLine("Git binary not found", RED);
             }
         }
-        else {
-            $printer->printLine("Git binary not found", RED);
-        }
-
-        return;
     }
+
 
 }
 
-function deleteDirectory(string $dir): bool {
+function deleteDirectory(string $dir): bool
+{
     if (!is_dir($dir)) {
         return false;
     }
@@ -376,7 +382,7 @@ function deleteDirectory(string $dir): bool {
 
 function removePlugin(CLIPrinter $printer, ...$values): void
 {
-    $plugins = array_slice($values[1],2, count($values[1]));
+    $plugins = array_slice($values[1], 2, count($values[1]));
     if (empty($plugins)) {
         $printer->printLine("No plugin given", RED);
         return;
@@ -406,7 +412,7 @@ function removePlugin(CLIPrinter $printer, ...$values): void
         }
     }
 
-    $printer->printLine(PHP_EOL.PHP_EOL, GREEN);
+    $printer->printLine(PHP_EOL . PHP_EOL, GREEN);
     $printer->printLine("Finished removing plugin (s)", GREEN);
 }
 
@@ -433,7 +439,7 @@ function createPlugin(CLIPrinter $printer, ...$values): void
         return trim($name, '_');
     }
 
-    $pluginName = $printer->ask("Enter the name of the plugin you wish to create", "",function ($answer) use ($pluginManager, $printer)  {
+    $pluginName = $printer->ask("Enter the name of the plugin you wish to create", "", function ($answer) use ($pluginManager, $printer) {
         $id = createPluginId($answer);
         if (!empty($pluginManager->getPlugin($id))) {
             $printer->printLine("Plugin already exists: " . $id, RED);
@@ -466,7 +472,7 @@ function createPlugin(CLIPrinter $printer, ...$values): void
     mkdir($pluginPath, 0777, true);
 
     $infoFile = $pluginPath . DIRECTORY_SEPARATOR . "info.yml";
-    if (file_put_contents($infoFile, YAML::dump($info,YAML::DUMP_MULTI_LINE_LITERAL_BLOCK))) {
+    if (file_put_contents($infoFile, YAML::dump($info, YAML::DUMP_MULTI_LINE_LITERAL_BLOCK))) {
         $printer->printLine("Plugin created: " . $infoFile, GREEN);
 
         $files[] = $pluginPath . DIRECTORY_SEPARATOR . "entity.repository.yml";
@@ -486,7 +492,7 @@ function createPlugin(CLIPrinter $printer, ...$values): void
         $printer->printLine("Finished creating plugin.", GREEN);
 
         $composer_json_content = [
-            "name" => "simp/".createPluginId($pluginName),
+            "name" => "simp/" . createPluginId($pluginName),
             "description" => $description,
             "type" => "library",
             "license" => $license,
@@ -513,7 +519,7 @@ function createPlugin(CLIPrinter $printer, ...$values): void
             if (count($processed_package) !== 2) {
                 $printer->printLine("Invalid package format. Please use the format 'vendor/package:version'.", RED);
                 goto repeat;
-            }   
+            }
             $required_packages[$processed_package[0]] = trim($processed_package[1]);
             goto repeat;
         }
@@ -541,7 +547,7 @@ function createPlugin(CLIPrinter $printer, ...$values): void
         }
 
         $composer_json_content = json_encode($composer_json_content, JSON_PRETTY_PRINT);
-        $composer_json_content = str_replace('\/','/', $composer_json_content);
+        $composer_json_content = str_replace('\/', '/', $composer_json_content);
 
         file_put_contents($pluginPath . DIRECTORY_SEPARATOR . "composer.json", $composer_json_content);
 
@@ -556,17 +562,106 @@ function createPlugin(CLIPrinter $printer, ...$values): void
             if (file_exists($lockFile)) {
                 unlink($lockFile);
             }
-            
+
             exec($command, $output, $exitCode);
             if ($exitCode === 0) {
                 $printer->printLine("Composer install completed.", GREEN);
             } else {
                 $printer->printLine("Composer install failed.", RED);
             }
-        } else
-        {
+        } else {
             $printer->printLine("No packages to install.", GREEN);
         }
     }
 
+}
+
+function downloadAndReplace(CLIPrinter $printer, ...$values): void
+{
+    $plugin_id = $values[1][2] ?? null;
+
+    if (empty($plugin_id)) {
+        $printer->printLine("Plugin name not given please run like ./pindro plugin:update <plugin_id>", RED);
+        return;
+    }
+
+    /**@var PluginManager $pluginManager **/
+    $pluginManager = \getAppContainer()->get('plugin.manager');
+
+    $list_plugins = explode(',', $plugin_id);
+
+    foreach ($list_plugins as $plugin_id) {
+        $plugin_id = trim(trim($plugin_id), ",");
+
+        if (empty($plugin_id)) {
+            continue;
+        }
+
+        $printer->printLine("Downloading..." . $plugin_id, GREEN);
+        $gitBinary = exec("which git");
+        $downloadDir = __DIR__ . DIRECTORY_SEPARATOR . "downloads";
+
+        if (is_dir($downloadDir)) {
+            deleteDirectory($downloadDir);
+        }
+
+        if (!mkdir($downloadDir, 0777, true) && !is_dir($downloadDir)) {
+            $printer->printLine("Could not create download directory: " . $downloadDir, RED);
+            continue;
+        }
+
+        if (!is_writable($downloadDir)) {
+            chmod($downloadDir, 0777);
+        }
+
+        if (!str_ends_with($gitBinary, "git")) {
+            $printer->printLine("Git binary not found", RED);
+            deleteDirectory($downloadDir);
+            continue;
+        }
+
+        $command = "{$gitBinary} clone -b {$plugin_id} --single-branch https://github.com/CHANCENY/pindrop-features.git {$downloadDir}";
+        $finished = exec($command, $output, $exitCode);
+
+        sleep(5);
+
+        if ($exitCode !== 0) {
+            $printer->printLine("Failed to download plugin: " . $plugin_id, RED);
+            deleteDirectory($downloadDir);
+            continue;
+        }
+
+        $sourcePath = $downloadDir . DIRECTORY_SEPARATOR . $plugin_id;
+
+        if (!is_dir($sourcePath)) {
+            $printer->printLine("Downloaded plugin folder not found: " . $plugin_id, RED);
+            deleteDirectory($downloadDir);
+            continue;
+        }
+
+        $pluginsPath = rtrim($pluginManager->getPluginRoot(), DIRECTORY_SEPARATOR)
+            . DIRECTORY_SEPARATOR . 'contrib';
+
+        if (!is_dir($pluginsPath)) {
+            mkdir($pluginsPath, 0777, true);
+        }
+
+        $pluginPath = $pluginsPath . DIRECTORY_SEPARATOR . $plugin_id;
+
+        if (is_dir($pluginPath) || file_exists($pluginPath)) {
+            if (!deleteDirectory($pluginPath)) {
+                $printer->printLine("Failed to delete old plugin: " . $plugin_id, RED);
+                deleteDirectory($downloadDir);
+                continue;
+            }
+        }
+
+        if (rename($sourcePath, $pluginPath)) {
+            $printer->printLine("Plugin updated: " . $plugin_id, GREEN);
+        } else {
+            $printer->printLine("Failed to move plugin: " . $plugin_id . " from " . $sourcePath, RED);
+        }
+
+        deleteDirectory($downloadDir);
+    }
 }
