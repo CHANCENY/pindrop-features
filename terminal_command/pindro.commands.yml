@@ -1,4 +1,4 @@
 terminal_command.default:
   name: "Default CLI commands"
-  script: "modules/contrib/terminal_command/cli/default.php"
+  script: "[PLUGIN_PATH]/cli/default.php"
   status: true
