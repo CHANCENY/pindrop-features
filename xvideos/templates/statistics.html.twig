@@ -1,0 +1,67 @@
+{% extends 'templates/base.twig' %}
+
+{% block title %}Xvideos table statistics{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ plugin_asset('xvideos', 'css', 'xvideos.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="lc">
+    <h1>Xvideos table statistics</h1>
+    <p class="lc-sub">Data for the Xvideos MySQL tables in <code>{{ database_name ?: 'unknown database' }}</code>.</p>
+
+    <div class="lc-card">
+        <h2>Summary</h2>
+        <div class="xv-stats-grid">
+            <div class="xv-stat"><span class="xv-stat-label">Tables</span><span class="xv-stat-value">{{ tables|length }}</span></div>
+            <div class="xv-stat"><span class="xv-stat-label">Rows</span><span class="xv-stat-value">{{ total_rows }}</span></div>
+            <div class="xv-stat"><span class="xv-stat-label">Data size</span><span class="xv-stat-value">{{ total_data_size }}</span></div>
+            <div class="xv-stat"><span class="xv-stat-label">Index size</span><span class="xv-stat-value">{{ total_index_size }}</span></div>
+            <div class="xv-stat"><span class="xv-stat-label">Total size</span><span class="xv-stat-value">{{ total_size }}</span></div>
+        </div>
+    </div>
+
+    <h2>Tables</h2>
+    <div class="lc-table-wrap">
+        <table class="lc-table">
+            <thead>
+                <tr>
+                    <th>Table</th>
+                    <th>Rows</th>
+                    <th>Data</th>
+                    <th>Index</th>
+                    <th>Total size</th>
+                    <th>Engine</th>
+                    <th>Auto increment</th>
+                    <th>Collation</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for table in tables %}
+                    <tr>
+                        <td><code>{{ table.name }}</code></td>
+                        <td>
+                            {% if table.count is not null %}
+                                {{ table.count }}
+                            {% elseif table.estimated_rows is not null %}
+                                ~{{ table.estimated_rows }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ table.data_size }}</td>
+                        <td>{{ table.index_size }}</td>
+                        <td>{{ table.total_size }}</td>
+                        <td>{{ table.engine }}</td>
+                        <td>{{ table.auto_increment is not null ? table.auto_increment : '—' }}</td>
+                        <td>{{ table.collation }}</td>
+                        <td>{{ table.update_time ?: '—' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

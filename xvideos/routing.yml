@@ -14,6 +14,14 @@ xvideos.listing_cache:
   requirements:
     _permission: ['admin', 'super_admin']
 
+xvideos.statistics:
+  path: '/admin/xvideos/statistics'
+  methods: ['GET']
+  defaults:
+    _controller: 'Simp\Pindrop\Modules\xvideos\src\Controller\StatisticsController::statistics'
+  requirements:
+    _permission: ['admin', 'super_admin']
+
 xvideos.api.videos:
   path: '/api/xvideos/videos'
   methods: ['GET']

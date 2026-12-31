@@ -1,4 +1,4 @@
 xvideos.default:
   name: "Xvideos"
-  script: "modules/custom/xvideos/cli/xvideos.php"
+  script: "[PLUGIN_PATH]/cli/xvideos.php"
   status: true
