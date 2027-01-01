@@ -1,21 +1,38 @@
 {% extends "@xvideos/front/base.html.twig" %}
 {% block content %}
-<div class="narrow">
-  <h1>Sign in</h1>
-  <div class="card">
-    {% if banner %}<div class="notice ok" role="status">{{ banner }}</div>{% endif %}
-    {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
-    <form method="post" action="{{ base }}/login" novalidate>
-      <input type="hidden" name="_token" value="{{ csrf_token }}">
-      <input type="hidden" name="next" value="{{ next }}">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" value="{{ email }}" required maxlength="254" autocomplete="username">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" required maxlength="200" autocomplete="current-password">
-      <button type="submit" class="btn primary" style="width:100%">Sign in</button>
-    </form>
-    <p class="small" style="margin-bottom:0"><a href="/user/forgot-password">Forgot your password?</a></p>
+<div class="auth-layout">
+  <div class="auth-side">
+    <span class="pill"><span class="dot"></span> Welcome back</span>
+    <h1>Sign in to your <span class="grad-text">API dashboard.</span></h1>
+    <p class="lead">Manage keys, check your account and call the API right away. Keys never expire unless you set an expiry date.</p>
+    <div class="stats-row">
+      <div><strong>9</strong><span>Endpoints ready</span></div>
+      <div><strong>100</strong><span>Results per page</span></div>
+      <div><strong>Instant</strong><span>Key revocation</span></div>
+    </div>
   </div>
-  <p class="muted" style="text-align:center">New here? <a href="{{ base }}/register">Create an account</a></p>
+  <div class="narrow" style="margin-top:0">
+    <h1 style="font-size:1.6rem">Sign in</h1>
+    <div class="card">
+      {% if banner %}<div class="notice ok" role="status">{{ banner }}</div>{% endif %}
+      {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ base }}/login" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ email }}" required maxlength="254" autocomplete="username" placeholder="you@example.com">
+        <label for="password">Password</label>
+        <div class="field-wrap">
+          <input type="password" id="password" name="password" required maxlength="200" autocomplete="current-password" placeholder="Your password">
+          <button type="button" class="peek" data-peek="password" aria-label="Show password">Show</button>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn primary block">Sign in</button>
+        </div>
+      </form>
+      <p class="small" style="margin:14px 0 0;text-align:right"><a href="/user/forgot-password">Forgot your password?</a></p>
+    </div>
+    <p class="auth-alt">New here? <a href="{{ base }}/register">Create an account</a></p>
+  </div>
 </div>
 {% endblock %}

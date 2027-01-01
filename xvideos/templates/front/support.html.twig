@@ -1,9 +1,12 @@
 {% extends "@xvideos/front/base.html.twig" %}
 {% block content %}
-<h1>Support</h1>
-<p class="lead">Questions about the API, your account or your data? Send us a message and we will reply by email.</p>
+<section class="hero" style="padding-bottom:12px">
+  <span class="pill"><span class="dot"></span> We are here to help</span>
+  <h1>How can we <span class="grad-text">help you?</span></h1>
+  <p class="lead">Questions about the API, your account or your data? Send us a message and we will reply by email. Most answers are in the common questions too.</p>
+</section>
 
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;margin-top:24px">
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;margin-top:28px">
   <div class="card">
     {% if sent %}<div class="notice ok" role="status">Thanks, your message is on its way. We will reply by email.</div>{% endif %}
     {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
@@ -12,11 +15,11 @@
       <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
       <label for="name">Your name</label>
-      <input type="text" id="name" name="name" value="{{ form.name }}" required maxlength="100" autocomplete="name">
+      <input type="text" id="name" name="name" value="{{ form.name }}" required maxlength="100" autocomplete="name" placeholder="Your name">
       {% if errors.name is defined %}<div class="field-error">{{ errors.name }}</div>{% endif %}
 
       <label for="email">Email</label>
-      <input type="email" id="email" name="email" value="{{ form.email }}" required maxlength="254" autocomplete="email">
+      <input type="email" id="email" name="email" value="{{ form.email }}" required maxlength="254" autocomplete="email" placeholder="you@example.com">
       {% if errors.email is defined %}<div class="field-error">{{ errors.email }}</div>{% endif %}
 
       <label for="topic">Topic</label>
@@ -25,10 +28,10 @@
       </select>
 
       <label for="message">Message</label>
-      <textarea id="message" name="message" required minlength="20" maxlength="5000">{{ form.message }}</textarea>
+      <textarea id="message" name="message" required minlength="20" maxlength="5000" placeholder="Tell us what you need help with (20 to 5000 characters).">{{ form.message }}</textarea>
       {% if errors.message is defined %}<div class="field-error">{{ errors.message }}</div>{% endif %}
 
-      <button type="submit" class="btn primary">Send message</button>
+      <div class="form-actions"><button type="submit" class="btn primary">Send message</button></div>
     </form>
   </div>
 

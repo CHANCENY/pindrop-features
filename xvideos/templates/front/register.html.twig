@@ -1,37 +1,58 @@
 {% extends "@xvideos/front/base.html.twig" %}
 {% block content %}
-<div class="narrow">
-  <h1>Create an account</h1>
-  <p class="muted">Free to sign up. You will confirm your email address before you can sign in.</p>
-  <div class="card">
-    {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
-    <form method="post" action="{{ base }}/register" autocomplete="on" novalidate>
-      <input type="hidden" name="_token" value="{{ csrf_token }}">
-      <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
-
-      <label for="username">Username</label>
-      <input type="text" id="username" name="username" value="{{ form.username }}" required maxlength="32" autocomplete="username">
-      {% if errors.username is defined %}<div class="field-error">{{ errors.username }}</div>{% endif %}
-
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" value="{{ form.email }}" required maxlength="254" autocomplete="email">
-      {% if errors.email is defined %}<div class="field-error">{{ errors.email }}</div>{% endif %}
-
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" required minlength="10" maxlength="72" autocomplete="new-password">
-      <div class="muted small">At least 10 characters.</div>
-      {% if errors.password is defined %}<div class="field-error">{{ errors.password }}</div>{% endif %}
-
-      <label for="password_confirm">Confirm password</label>
-      <input type="password" id="password_confirm" name="password_confirm" required maxlength="72" autocomplete="new-password">
-      {% if errors.password_confirm is defined %}<div class="field-error">{{ errors.password_confirm }}</div>{% endif %}
-
-      <label class="check"><input type="checkbox" name="confirm_age" value="1" required> <span>I confirm that I am 18 years of age or older.</span></label>
-      {% if errors.confirm_age is defined %}<div class="field-error">{{ errors.confirm_age }}</div>{% endif %}
-
-      <button type="submit" class="btn primary" style="width:100%">Create account</button>
-    </form>
+<div class="auth-layout">
+  <div class="auth-side">
+    <span class="pill"><span class="dot"></span> Free to start</span>
+    <h1>Get your API key and <span class="grad-text">start building.</span></h1>
+    <p class="lead">Create an account, verify your email, then generate keys from your own dashboard. No credit card needed.</p>
+    <div class="stats-row">
+      <div><strong>4</strong><span>Steps to first call</span></div>
+      <div><strong>JSON</strong><span>Clean responses</span></div>
+      <div><strong>18+</strong><span>Adults only</span></div>
+    </div>
   </div>
-  <p class="muted" style="text-align:center">Already registered? <a href="{{ base }}/login">Sign in</a></p>
+  <div class="narrow" style="margin-top:0">
+    <h1 style="font-size:1.6rem">Create an account</h1>
+    <p class="muted">Free to sign up. You will confirm your email address before you can sign in.</p>
+    <div class="card">
+      {% if error %}<div class="notice err" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ base }}/register" autocomplete="on" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" value="{{ form.username }}" required maxlength="32" autocomplete="username" placeholder="your-handle">
+        {% if errors.username is defined %}<div class="field-error">{{ errors.username }}</div>{% endif %}
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ form.email }}" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        {% if errors.email is defined %}<div class="field-error">{{ errors.email }}</div>{% endif %}
+
+        <label for="password">Password</label>
+        <div class="field-wrap">
+          <input type="password" id="password" name="password" required minlength="10" maxlength="72" autocomplete="new-password" placeholder="At least 10 characters">
+          <button type="button" class="peek" data-peek="password" aria-label="Show password">Show</button>
+        </div>
+        <div class="strength" data-strength aria-hidden="true"><i></i></div>
+        <div class="strength-text" data-strength-text>Use at least 10 characters.</div>
+        {% if errors.password is defined %}<div class="field-error">{{ errors.password }}</div>{% endif %}
+
+        <label for="password_confirm">Confirm password</label>
+        <div class="field-wrap">
+          <input type="password" id="password_confirm" name="password_confirm" required maxlength="72" autocomplete="new-password" placeholder="Repeat your password">
+          <button type="button" class="peek" data-peek="password_confirm" aria-label="Show password">Show</button>
+        </div>
+        {% if errors.password_confirm is defined %}<div class="field-error">{{ errors.password_confirm }}</div>{% endif %}
+
+        <label class="check"><input type="checkbox" name="confirm_age" value="1" required> <span>I confirm that I am 18 years of age or older.</span></label>
+        {% if errors.confirm_age is defined %}<div class="field-error">{{ errors.confirm_age }}</div>{% endif %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary block">Create account</button>
+        </div>
+      </form>
+    </div>
+    <p class="auth-alt">Already registered? <a href="{{ base }}/login">Sign in</a></p>
+  </div>
 </div>
 {% endblock %}
